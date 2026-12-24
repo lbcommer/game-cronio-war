@@ -111,6 +111,7 @@ kbd{font:600 13px/1 'Saira',sans-serif;color:var(--mut)}h3{margin:0;font:600 13p
 #fb{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100% - 20px);display:flex;align-items:center;gap:6px;padding:7px 7px 7px 16px;border-radius:17px;background:#0e1623f5;box-shadow:inset 0 0 0 1px #a0c8f02e,0 10px 34px #0008}#fb>div{margin-right:10px;line-height:1.2}#fb b{display:block;font-size:16px}#fb span{color:var(--cy);font-weight:700}#fb button{white-space:nowrap}#fa{color:#04222a;background:linear-gradient(#7ff5f7,#27c6d2);box-shadow:none;font-weight:700}
 .ended #body2,.ended #guide,.ended #sel,.ended #toasts,.ended #btns button{display:none!important}
 /* Avisos en el borde */
+#toasts,#arr{pointer-events:none}#toasts button,#arr button{pointer-events:auto}
 #sa{position:absolute;visibility:hidden;pointer-events:none;top:var(--tp,50px);left:max(4px,env(safe-area-inset-left,0px));right:max(4px,env(safe-area-inset-right,0px));bottom:max(4px,env(safe-area-inset-bottom,0px))}
 #arr .ar{position:absolute;z-index:1;left:-22px;top:-22px;width:44px;min-height:44px;height:44px;padding:0;background:none;box-shadow:none;border-radius:50%;display:grid;place-items:center;will-change:transform;--c:#ffb43f;--k:#3d2806}
 .ar i{position:absolute;inset:0}.ar svg{display:block;width:44px;height:44px;overflow:visible;filter:drop-shadow(0 2px 5px #000a)}.ar path{fill:var(--k);stroke:var(--c);stroke-width:2.4;stroke-linejoin:round}
