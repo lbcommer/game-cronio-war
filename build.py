@@ -11,7 +11,7 @@ meta = """<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="description" content="Juego de estrategia 2D para el navegador: recoge cronio, levanta tu ejército y destruye las colmenas.">
 <meta name="theme-color" content="#150d10">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">

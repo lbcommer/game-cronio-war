@@ -135,18 +135,28 @@ const setSnd=v=>{mute(v);$('bm').innerHTML=v?PI.s:PI.n;$('bm').setAttribute('ari
 
 /* Mapa: arrastrar, tocar, pellizcar */
 const PT=new Map();let drag=null,pin=null;
-cv.onpointerdown=e=>{audioOn();if(G.demo)return;cv.setPointerCapture(e.pointerId);PT.set(e.pointerId,[e.offsetX,e.offsetY]);const w=toWorld(e.offsetX,e.offsetY),gm=G.touch&&G.mode&&G.mode.k==='build';if(!gm)G.hov=w;if(PT.size===2){const[a,b]=[...PT.values()];pin={d:hyp(a[0]-b[0],a[1]-b[1]),z:cam.z};drag=null}else if(e.button===2)smart(...w);else{drag={x:e.offsetX,y:e.offsetY,cx:cam.x,cy:cam.y,mv:0,gh:gm&&G.hov&&hyp(G.hov[0]-w[0],G.hov[1]-w[1])<2.2?[...G.hov]:null}}};
-cv.onpointermove=e=>{if(!(G.touch&&G.mode&&G.mode.k==='build'))G.hov=toWorld(e.offsetX,e.offsetY);if(!PT.has(e.pointerId))return;PT.set(e.pointerId,[e.offsetX,e.offsetY]);if(pin&&PT.size===2){const[a,b]=[...PT.values()];setZoom(pin.z*hyp(a[0]-b[0],a[1]-b[1])/pin.d,(a[0]+b[0])/2,(a[1]+b[1])/2);return}
+cv.onpointerdown=e=>{audioOn();if(G.demo)return;cv.setPointerCapture(e.pointerId);PT.set(e.pointerId,[e.offsetX,e.offsetY]);const w=toWorld(e.offsetX,e.offsetY),gm=G.touch&&G.mode&&G.mode.k==='build';if(!gm)G.hov=w;if(pin)return;if(e.button===2)smart(...w);else{drag={x:e.offsetX,y:e.offsetY,cx:cam.x,cy:cam.y,mv:0,gh:gm&&G.hov&&hyp(G.hov[0]-w[0],G.hov[1]-w[1])<2.2?[...G.hov]:null}}};
+cv.onpointermove=e=>{if(!(G.touch&&G.mode&&G.mode.k==='build'))G.hov=toWorld(e.offsetX,e.offsetY);if(!PT.has(e.pointerId))return;PT.set(e.pointerId,[e.offsetX,e.offsetY]);if(pin)return;
  if(drag){const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;if(hyp(dx,dy)>7&&!drag.mv)drag.mv=1;if(drag.gh&&drag.mv){G.hov=[drag.gh[0]+dx/cam.z/T,drag.gh[1]+dy/cam.z/T];ghostUI();return}if(drag.mv===1){cam.tx=null;cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;limit()}}};
-cv.onpointerup=cv.onpointercancel=e=>{PT.delete(e.pointerId);if(pin){if(!PT.size)pin=null;return}if(drag&&!drag.mv&&e.type==='pointerup')tap(...toWorld(e.offsetX,e.offsetY),e.pointerType);drag=null};
+cv.onpointerup=cv.onpointercancel=e=>{PT.delete(e.pointerId);if(pin)return;if(drag&&!drag.mv&&e.type==='pointerup')tap(...toWorld(e.offsetX,e.offsetY),e.pointerType);drag=null};
 cv.onpointerleave=()=>{if(!PT.size&&!G.touch)G.hov=null};cv.oncontextmenu=e=>e.preventDefault();
+/* Pellizco: cuentan todos los dedos de la pantalla, también los que caen sobre un botón o el minimapa, y nunca amplía la página */
+{let c0=null,off=0;const o={passive:false,capture:true},at=t=>{const r=cv.getBoundingClientRect();return[t.clientX-r.left,t.clientY-r.top]},two=e=>{const a=at(e.touches[0]),b=at(e.touches[1]);return[Math.max(20,hyp(a[0]-b[0],a[1]-b[1])),(a[0]+b[0])/2,(a[1]+b[1])/2]},free=()=>!G.demo&&['menu','pm','end'].every(k=>$(k).hidden);
+addEventListener('pointerdown',e=>{if(e.isPrimary)c0=[cam.x,cam.y]},true);
+const down=e=>{if(e.touches.length<2){pin=null;return}e.preventDefault();off=performance.now();drag=null;if(e.touches.length>2||!free()){pin=null;return}if(c0&&[...e.touches].some(t=>t.target.id==='map')){cam.x=c0[0];cam.y=c0[1]}cam.tx=null;pin={d:two(e)[0],z:cam.z}};
+addEventListener('touchstart',down,o);
+addEventListener('touchmove',e=>{if(e.touches.length<2)return;e.preventDefault();if(pin&&e.touches.length===2){const[d,x,y]=two(e);setZoom(pin.z*d/pin.d,x,y)}},o);
+const up=e=>{if(e.touches.length>1)return down(e);if(!pin)return;off=performance.now();pin=null;const t=e.touches[0];if(t&&t.target===cv){const[x,y]=at(t);drag={x,y,cx:cam.x,cy:cam.y,mv:1,gh:null}}};
+addEventListener('touchend',up,o);addEventListener('touchcancel',up,o);
+addEventListener('click',e=>{if(off&&performance.now()-off<350){e.preventDefault();e.stopPropagation()}},true);
+for(const k of['gesturestart','gesturechange'])addEventListener(k,e=>e.preventDefault(),o)}
 stage.addEventListener('wheel',e=>{if(G.demo)return;e.preventDefault();setZoom(cam.z*Math.exp(-e.deltaY*.0014),e.offsetX,e.offsetY)},{passive:false});
 function smart(x,y){if(S.over)return;if(G.mode){setMode(null);return}const f=S.e.some(e=>e.s&&hyp(e.x-x,e.y-y)<e.r+1.2);command(f||infl[cellOf(x,y)]<-25?'atk':'def',x,y)}
 function tap(x,y){if(S.over){if(G.fin&&!G.fin.done)showEnd();return}const m=G.mode;if(m){if(m.k==='build'&&G.touch){G.hov=[x,y];ghostUI();return}if(m.k==='build'){const e=canPlace(m.ty,x,y);if(e){no(e);return}place(m.ty,x,y);if(!(m.ty==='tor'&&S.res[0]>=BT.tor.cost))setMode(null)}else if(stasis(x,y))setMode(null);hud(true);return}
  const had=G.sel||G.rl||(PH.matches&&!G.shut);
  const rl=S.rel.find(r=>hyp(r.x-x,r.y-y)<1.4);if(rl){sfx('ui');if(PH.matches)openTab(G.tab,true);G.sel=0;G.rl=rl.id;panel();return}G.rl=0;
  const b=near(x,y,e=>e.k==='b'&&hyp(e.x-x,e.y-.5-y)<e.r+.7);if(b&&b.s){if(team().length){G.sel=0;command('atk',b.x,b.y);panel();return}}G.sel=0;if(PH.matches&&!G.shut)openTab(G.tab,true);if(b){sfx('ui');G.sel=b.id}else if(!had)smart(x,y);panel()}
-{const m=$('map');const go=e=>{const r=m.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(e.button===2){smart(x,y);m._o=1;return}if(m._o)return;cam.tx=null;cam.x=x*T;cam.y=y*T;limit()};m.onpointerdown=e=>{m._o=0;m.setPointerCapture(e.pointerId);go(e)};m.onpointermove=e=>{if(e.buttons&1)go(e)};m.oncontextmenu=e=>e.preventDefault()}
+{const m=$('map');const go=e=>{if(pin)return;const r=m.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(e.button===2){smart(x,y);m._o=1;return}if(m._o)return;cam.tx=null;cam.x=x*T;cam.y=y*T;limit()};m.onpointerdown=e=>{m._o=0;m.setPointerCapture(e.pointerId);go(e)};m.onpointermove=e=>{if(e.buttons&1)go(e)};m.oncontextmenu=e=>e.preventDefault()}
 const KEY=new Set();
 addEventListener('keydown',e=>{if(G.demo||e.ctrlKey||e.metaKey||e.altKey||/INPUT/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(/^arrow|^[wasd]$/.test(k)){KEY.add(k);e.preventDefault();return}if(e.repeat||S.over)return;
  if(k===' '){e.preventDefault();if(document.activeElement)document.activeElement.blur();setPause(!G.pause)}else if(k>='1'&&k<='9'||k==='t'){const c=Object.keys(KEYS).find(c=>KEYS[c].toLowerCase()===k);if(c)card(c),tip()}else if(k==='q')order('auto');else if(k==='e')order('ret');else if(k==='f')aimStasis();else if(k==='m')setSnd(!AU.on);else if(k==='escape'){setMode(null);G.sel=G.rl=0;panel()}else if(k==='+')setZoom(cam.z*1.25);else if(k==='-')setZoom(cam.z/1.25)});
