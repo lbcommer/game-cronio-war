@@ -31,6 +31,7 @@ Una colmena alienígena ha aterrizado y está devorando el planeta. Recoge croni
 | Entrenar la IA | T | Pestaña IA |
 | Cancelar un pedido | Clic derecho en el vehículo | |
 | Pausa, sonido | Espacio, M | Botones superiores |
+| Volver al menú | Pausa → Menú principal | Pausa → Menú principal |
 
 ## Desarrollo
 
