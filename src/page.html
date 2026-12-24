@@ -181,7 +181,7 @@ html,body,#app,#app *{touch-action:pan-x pan-y}html,body{overscroll-behavior:non
 @media(max-height:560px) and (min-width:561px){
 #top{flex-wrap:nowrap;padding-top:calc(var(--t) + 2px);padding-bottom:10px;gap:14px}.meter{max-width:260px}#maqs .meter{order:1!important;flex:1 1 90px}#btns{margin-left:auto}
 #dock{left:auto;width:max-content;padding-left:0}
-#body2{width:auto;max-width:none;margin:0;padding:0;background:none;box-shadow:none;grid-template-columns:auto 50px;grid-template-rows:auto auto;column-gap:6px;align-items:end}
+#body2{width:auto;max-width:none;margin:0;padding:0;background:none;box-shadow:none;grid-template-columns:auto 50px;grid-template-rows:auto auto;column-gap:6px;align-items:end;pointer-events:none}#body2>*{pointer-events:auto}
 #tabs,#dock #army{grid-column:2;grid-template-columns:none;gap:0;padding:3px;margin:0;background:#0e1623ec}#tabs{grid-row:1;border-radius:16px 16px 0 0}#dock #army{grid-row:2;border:0;border-top:1px solid #a0c8f024;border-radius:0 0 16px 16px}#tabs button,#dock #army button{min-height:44px}#dock #army button b{font-size:10px}
 #cards{grid-column:1;grid-row:1/3;flex-direction:column;width:172px;margin:0;padding:3px;border:0;border-radius:16px;background:#0e1623ec;overflow:visible}
 #body2 .card{flex:none;width:100%;min-height:44px;padding:2px 10px 2px 4px;display:grid;grid-template-columns:42px 1fr auto;justify-items:start;align-items:center;gap:4px;font-size:14px}.card canvas{justify-self:center}.card .k{right:auto;left:30px}
@@ -217,7 +217,7 @@ html,body,#app,#app *{touch-action:pan-x pan-y}html,body{overscroll-behavior:non
    <p id="rot"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><rect x="2" y="7" width="26" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M24 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9 3.5q6-3 12 0m0 0-.6-3m.6 3-3 .5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>En horizontal verás más mapa</p>
    <small id="ver">v<!--VERSION--></small><details><summary>Cómo se juega</summary><ul>
     <li>Los recolectores trabajan solos. Tú decides qué construir, qué fabricar y a dónde va tu ejército: toca el mapa y van.</li>
-    <li>Tú eliges a dónde va el ejército y tu IA decide cómo: con nivel 1 marcha junto y defiende en arco, con nivel 2 lleva los Titanes delante y los Colosos detrás, y con nivel 3 rodea por los flancos. Con Auto, también elige a dónde ir. Los alienígenas también aprenden con el tiempo, y más despacio si pierden colmenas.</li>
+    <li>Tú eliges a dónde va el ejército y tu IA decide cómo: con nivel 1 marcha junto y defiende en arco, con nivel 2 lleva los Titanes delante y los Colosos detrás, con nivel 3 ataca por dos flancos a la vez y guarda una reserva, y con nivel 4 busca el lado débil, sale al paso de las oleadas y se retira si va a perder. Con Auto, también elige a dónde ir. Los alienígenas también aprenden con el tiempo, y más despacio si pierden colmenas.</li>
     <li>La mancha morada es contaminación: ahí no puedes recoger ni construir. Se retira al destruir colmenas o al poner antenas y bases cerca.</li>
     <li>Con interferencia ves mal, aparecen enemigos falsos y tus disparos fallan más. Las antenas limpian la señal.</li>
     <li>Hay meteoritos antiguos enterrados con sorpresas dentro, buenas y malas. Tócalos para mandar un vehículo libre a abrirlos y vuelve a tocarlos para cancelarlo. Los dorados guardan algo valioso. Los alienígenas también los buscan.</li>

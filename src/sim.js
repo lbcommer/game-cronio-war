@@ -178,42 +178,70 @@ function shots(dt){for(const p of S.shots){const g=ID.get(p.g);if(g&&!g.dead&&!p
   else if(!p.m&&g&&!g.dead)hurt(g,p.d,p.s)}
  S.shots=S.shots.filter(p=>!p.dead)}
 function pick(e,rng,il,ord){let b=null,bv=1e9;const L=ord&&ord.o==='def';for(const g of S.e){if(g.s===e.s||g.dead)continue;const d=hyp(g.x-e.x,g.y-e.y)-g.r;if(d>rng)continue;
-  if(L&&d>UT[e.ty].rng&&hyp(g.x-ord.x,g.y-ord.y)>9)continue;
+  if(L&&d>UT[e.ty].rng&&hyp(g.x-(ord.ix||ord.x),g.y-(ord.iy||ord.y))>(tac(e.s)>3?13:9))continue;
   let v=d+(g.k==='b'?(BT[g.ty].dmg?1.5:3.5):0)+(g.ty==='rec'||g.ty==='dro'?1.5:0);if(il>=2)v+=g.hp/g.mh*2.5+(g.id===e.tg?-1:0);if(v<bv){bv=v;b=g}}return b}
 
-function army(u,dt){const D=UT[u.ty],s=u.s,il=(s?S.at:S.th).ai,o=u.w?{o:'atk',x:u.ox||u.x,y:u.oy||u.y}:(s?S.asq:S.sq)[u.sq]||S.sq[0];
+function army(u,dt){const D=UT[u.ty],s=u.s,il=(s?S.at:S.th).ai;let o=u.w?{o:'atk',x:u.ox||u.x,y:u.oy||u.y}:(s?S.asq:S.sq)[u.sq]||S.sq[0];if(u.fg===4&&o.al&&o.o==='def'&&!u.w)o={o:'atk',x:o.al[0],y:o.al[1]};
  u.th-=dt;if(u.th<=0){u.th=.3+R()*.15;const g=pick(u,Math.max(D.rng+2.5,7),il,o);u.tg=g?g.id:0;if(u.w){const h=near(u.x,u.y,e=>e.s===0&&e.k==='b');if(h){u.ox=h.x;u.oy=h.y}}}
  let g=ID.get(u.tg);if(g&&g.dead)g=null;
  const gd=g?hyp(g.x-u.x,g.y-u.y)-g.r:99;
  if(g){u.ta=turn(u.ta,Math.atan2(g.y-u.y,g.x-u.x),dt*9);if(gd<=D.rng&&u.cd<=0)fire(u,D,g)}else u.ta=turn(u.ta,u.a,dt*4);
+ const hold=o.ph===1&&(!g||gd>D.rng+(g.k==='u'?2:0));if(u.fg===3&&g&&o.ph===0&&hyp(o.cx-u.x,o.cy-u.y)>4&&!u.rt){steer(u,o.cx,o.cy,dt);return}
  if(il>=2){if(!u.rt&&u.hp<u.mh*.3)u.rt=1;else if(u.rt&&u.hp>u.mh*.85)u.rt=0}else u.rt=0;
  if(u.rt||(o.o==='ret'&&!u.rv)){const h=home(s,u.x,u.y);if(h){const k=u.id*2.4,x=h.x+Math.cos(k)*3.4,y=h.y+Math.sin(k)*3.4;if(hyp(x-u.x,y-u.y)>.8)steer(u,x,y,dt);return}}
  if(u.rv){const r=S.rel.find(r=>r.id===u.rv);if(!r)u.rv=0;else{if(hyp(r.x-u.x,r.y-u.y)>1.5)steer(u,r.x,r.y,dt);return}}
- if(g){if(gd>D.rng*.92){steer(u,g.x,g.y,dt);return}
+ if(g&&!hold){if(gd>D.rng*.92){steer(u,g.x,g.y,dt);return}
   if(il>=3&&D.rng>4.5&&gd<D.rng*.5&&g.k==='u'){const a=Math.atan2(u.y-g.y,u.x-g.x),x=u.x+Math.cos(a)*2,y=u.y+Math.sin(a)*2;if(!blocked(x,y))steer(u,x,y,dt)}return}
- let k=u.id*2.4,q=Math.sqrt(u.id%19)*.78,x=o.x+Math.cos(k)*q,y=o.y+Math.sin(k)*q;if(o.f&&u.fx){x=u.fx;y=u.fy}
- if(il>=3&&o.o==='atk'&&u.id%3){const key=Math.round(o.x)*100+Math.round(o.y),d=hyp(o.x-u.x,o.y-u.y);if(u.fk!==key&&d>9){const a=Math.atan2(o.y-u.y,o.x-u.x)+(u.id%2?1:-1)*1.45,fx=clamp(o.x+Math.cos(a)*7,2,W-3),fy=clamp(o.y+Math.sin(a)*7,2,H-3);if(hyp(fx-u.x,fy-u.y)<4)u.fk=key;else{x=fx;y=fy}}}
+ const c=o.ph===1?o.fl&&u.fg<3&&o.fl[u.fg-1]||[o.hx,o.hy]:[o.x,o.y];let k=u.id*2.4,q=Math.sqrt(u.id%19)*.78,x=c[0]+Math.cos(k)*q,y=c[1]+Math.sin(k)*q;if(o.f&&u.fx){x=u.fx;y=u.fy}
  if(hyp(x-u.x,y-u.y)>.7)steer(u,x,y,dt,pace(u,o,dt))}
 
-/* --- Táctica: th.tl y at.tl dicen cuánto sabe cada bando. 1 marcha junta y defiende en arco, 2 en formación, 3 por los flancos --- */
+/* --- Táctica: th.tl y at.tl dicen cuánto sabe cada bando. 1 marcha junta y defiende en arco, 2 en formación, 3 flancos a la vez y reserva, 4 avanzadilla, lado débil, salir al paso y retirada --- */
 const tac=s=>(s?S.at:S.th).tl||0,squad=(s,i)=>S.e.filter(e=>e.k==='u'&&e.s===s&&e.sq===i&&!e.dead&&!e.rt&&!e.rv&&!e.w&&UT[e.ty].dmg);
 /* Casillas que cada uno va por delante de la artillería */
-const LEAD={tit:3,lin:1.5,col:0,beh:2,ras:3,ace:0},lead=(u,s)=>tac(s)>1?LEAD[u.ty]:0;
+const LEAD={tit:3,lin:1.5,col:0,beh:2,ras:3,ace:0},lead=(u,s)=>(tac(s)>1?LEAD[u.ty]:0)+(u.fg===3&&tac(s)>3?6:0);
 /* mc es el camino que le queda al grueso del grupo, ms la velocidad del más lento y mk la casilla de destino. Los rezagados no cuentan */
-function march(list,s){for(let i=0;i<list.length;i++){const o=list[i],us=tac(s)?squad(s,i):[],go=us.length>2&&(o.o==='atk'||(o.o==='auto'&&o.go&&!o.em)||(o.o==='def'&&!s&&infl[cellOf(o.x,o.y)]<25));
+function march(list,s){for(let i=0;i<list.length;i++){const o=list[i],us=tac(s)?squad(s,i):[],go=!o.ph&&us.length>2&&(o.o==='atk'||(o.o==='auto'&&o.go&&!o.em)||(o.o==='def'&&!s&&infl[cellOf(o.x,o.y)]<25));
   if(!go){delete o.mc;continue}if(o.mc===undefined)for(const u of us)u.hw=0;o.mk=cellOf(...freeNear(o.x,o.y));const f=flow(o.mk),q=us.map(u=>[f[cellOf(u.x,u.y)]+lead(u,s),UT[u.ty].sp]).sort((a,b)=>a[0]-b[0]),m=q[q.length>>1][0]+10,L=q.filter(a=>a[0]<=m);
   o.mc=L[(L.length-1)*.7|0][0];o.ms=Math.min(...L.map(a=>a[1]))}}
 /* Quien se adelanta frena, pero no más de 12 segundos por orden */
 function pace(u,o,dt){if(o.mc===undefined||u.w)return 99;const p=flow(o.mk)[cellOf(u.x,u.y)],q=p+lead(u,u.s);if(p<4||q>=o.mc)return 99;if(q<o.mc-2.5&&(u.hw||0)<12){u.hw=(u.hw||0)+dt;return o.ms*.45}return o.ms}
 /* Defensa en arco, de cara al enemigo; desde el nivel 2, heridos y artillería detrás, y esta junto a una torreta si la hay */
-function form(list,s){const tl=tac(s);for(let i=0;i<list.length;i++){const o=list[i],us=tl?squad(s,i):[];if(us.length<3||o.o==='atk'||o.o==='ret'||(o.o==='auto'&&o.go&&!o.em)){o.f=0;continue}
-  const e=near(o.x,o.y,e=>e.s!==s&&!e.dead&&e.k==='u'&&UT[e.ty].dmg&&hyp(e.x-o.x,e.y-o.y)<16)||near(o.x,o.y,e=>e.s!==s&&!e.dead&&e.k==='b');if(!e){o.f=0;continue}
-  const g=Math.atan2(e.y-o.y,e.x-o.x);if(o.a===undefined||Math.abs(Math.atan2(Math.sin(g-o.a),Math.cos(g-o.a)))>.5)o.a=g;
-  const back=u=>tl>1?(u.ty==='col'||u.ty==='beh'?2:u.hp<u.mh*.55?1:0):0,t=tl>1&&near(o.x,o.y,b=>b.k==='b'&&b.s===s&&b.pr>=1&&(b.ty==='tor'||b.ty==='esp')&&hyp(b.x-o.x,b.y-o.y)<8),A=t?us.filter(u=>back(u)===2):[],F=us.filter(u=>!A.includes(u)).sort((a,b)=>back(a)-back(b)||a.id-b.id);
+function form(list,s){const tl=tac(s);for(let i=0;i<list.length;i++){const o=list[i],us=tl?squad(s,i):[];if(us.length<3||o.o==='atk'||o.o==='ret'||(o.o==='auto'&&o.go&&!o.em)){o.f=0;delete o.al;delete o.ix;delete o.iy;continue}if(!s)guard(o,us,tl);const ox=o.ix||o.x,oy=o.iy||o.y;
+  const e=near(ox,oy,e=>e.s!==s&&!e.dead&&e.k==='u'&&UT[e.ty].dmg&&hyp(e.x-ox,e.y-oy)<16)||near(ox,oy,e=>e.s!==s&&!e.dead&&e.k==='b');if(!e){o.f=0;continue}
+  const g=Math.atan2(e.y-oy,e.x-ox);if(o.a===undefined||Math.abs(Math.atan2(Math.sin(g-o.a),Math.cos(g-o.a)))>.5)o.a=g;
+  const back=u=>tl>1?(u.ty==='col'||u.ty==='beh'?2:u.hp<u.mh*.55?1:0):0,t=tl>1&&near(ox,oy,b=>b.k==='b'&&b.s===s&&b.pr>=1&&(b.ty==='tor'||b.ty==='esp')&&hyp(b.x-ox,b.y-oy)<8),A=t?us.filter(u=>back(u)===2):[],F=us.filter(u=>!A.includes(u)).sort((a,b)=>back(a)-back(b)||a.id-b.id);
   const Q=[];for(const G of[F.filter(u=>back(u)<2),F.filter(u=>back(u)>1)])for(let k=0;k<G.length;k+=6)Q.push(G.slice(k,k+6));
   const r0=Math.max(5.4,2+1.7*(Q.length-1)),c=Math.cos(o.a),d=Math.sin(o.a),put_=(u,x,y)=>{[u.fx,u.fy]=freeNear(clamp(x,1,W-2),clamp(y,1,H-2))};o.R=r0;
-  Q.forEach((G,w)=>G.forEach((u,j)=>{const r=r0-w*1.7,a=o.a+(j-(G.length-1)/2)*1.6/r;put_(u,o.x-c*(r0-2.2)+Math.cos(a)*r,o.y-d*(r0-2.2)+Math.sin(a)*r)}));
+  Q.forEach((G,w)=>G.forEach((u,j)=>{const r=r0-w*1.7,a=o.a+(j-(G.length-1)/2)*1.6/r;put_(u,ox-c*(r0-2.2)+Math.cos(a)*r,oy-d*(r0-2.2)+Math.sin(a)*r)}));
   A.forEach((u,j)=>{const k=(j-(A.length-1)/2)*1.6;put_(u,t.x-c*2-d*k,t.y-d*2+c*k)});o.f=1}}
+
+/* Nivel 3: una reserva con los más rápidos acude a donde ataquen, si con la mitad del ejército o menos basta para ganar. Nivel 4: si viene una oleada que se puede parar, se le sale al paso */
+const armed=e=>!e.dead&&(e.k==='u'?UT[e.ty].dmg:e.pr>=1&&BT[e.ty].dmg),
+ dps=e=>{const D=UT[e.ty]||BT[e.ty];return D.dmg/D.cd*(D.spl?1.5:1)*(1+.2*(e.s?S.at:S.th).w)},
+ might=L=>{let h=0,d=0;for(const e of L){h+=e.hp*(e.r>1?.4:1)*(1+.14*(e.s?S.at:S.th).a);d+=dps(e)}return Math.sqrt(h*d)};
+function guard(o,us,tl){const l=S.al,al=tl>2&&o.o==='def'&&us.length>7&&l&&S.t-l.t<8&&hyp(l.x-o.x,l.y-o.y)>8;
+ if(!al||!o.al)for(const u of us)u.fg=0;if(!al)delete o.al;else if(o.al)o.al=[l.x,l.y];
+ else{const f=might(S.e.filter(e=>e.s&&armed(e)&&hyp(e.x-l.x,e.y-l.y)<9)),C=us.filter(u=>u.ty!=='col').sort((a,b)=>UT[b.ty].sp-UT[a.ty].sp||a.id-b.id),M=Math.min(C.length,us.length>>1);let n=us.length>>2;while(n<M&&might(C.slice(0,n))<f*1.3)n++;
+  if(n<=C.length&&might(C.slice(0,n))>=f*1.3){C.slice(0,n).forEach(u=>u.fg=4);o.al=[l.x,l.y];ev('reserve',l.x,l.y,n)}}
+ const q=S.asq[1],W_=tl>3&&o.o==='def'&&q.o==='atk'&&hyp(q.x-o.x,q.y-o.y)<28?S.e.filter(e=>e.s&&e.k==='u'&&e.sq===1&&!e.dead):[];if(W_.length<3){delete o.ix;delete o.iy;return}if(o.ix)return;
+ let x=0,y=0;for(const e of W_){x+=e.x/W_.length;y+=e.y/W_.length}const d=hyp(x-q.x,y-q.y);if(d>26||d<6||might(us)<might(W_)*.7)return;const m=Math.min(7,d*.4);[o.ix,o.iy]=freeNear(q.x+(x-q.x)/d*m,q.y+(y-q.y)/d*m);ev('meet',o.ix,o.iy)}
+/* Ataque desde el nivel 3. ph 0 marcha, 1 los flancos (fl) se colocan mientras el centro espera en hx,hy, 2 todos a la vez.
+   fg es el papel de cada uno: 1 y 2 flancos, 3 avanzadilla que atrae al enemigo hacia el grupo, 4 reserva */
+function sides(o,s,x,y){const a=Math.atan2(y-o.y,x-o.x),C=[];for(const g of[-1.25,1.25]){const p=freeNear(clamp(o.x+Math.cos(a+g)*10,2,W-3),clamp(o.y+Math.sin(a+g)*10,2,H-3)),d=hyp(p[0]-o.x,p[1]-o.y),l=flow(cellOf(...p))[cellOf(x,y)];if(d<8||d>13||l<0||l>24)continue;
+  let t=0;const mx=(p[0]+o.x)/2,my=(p[1]+o.y)/2;for(const e of S.e)if(e.s!==s&&armed(e)&&hyp(e.x-mx,e.y-my)<6)t+=dps(e);C.push([p[0],p[1],t])}
+ if(tac(s)>3&&C.length>1){C.sort((a,b)=>a[2]-b[2]);C.length=1}return C}
+function assault(list,s){const tl=tac(s);for(let i=0;i<list.length;i++){const o=list[i],us=squad(s,i),at=tl>2&&us.length&&(o.o==='atk'||(o.o==='auto'&&o.go&&!o.em));if(!at){delete o.ph;delete o.fl;continue}
+  o.cx=0;o.cy=0;for(const u of us){o.cx+=u.x/us.length;o.cy+=u.y/us.length}const f=flow(cellOf(...freeNear(o.x,o.y))),P=us.map(u=>f[cellOf(u.x,u.y)]).sort((a,b)=>a-b),m=P[P.length>>1];
+  if(tl>3&&m<14&&losing(o,s,us)){retreat(o,s,us);continue}
+  if(o.ph===undefined||hyp(o.tx-o.x,o.ty-o.y)>12){o.ph=0;delete o.fl;for(const u of us)u.fg=0;if(tl>3&&us.length>8)us.filter(u=>u.ty==='lin'||u.ty==='ras').slice(0,3).forEach(u=>u.fg=3)}
+  o.tx=o.x;o.ty=o.y;if(o.ph===0&&m<=16){for(const u of us)u.fg=0;const F=us.length>5&&m>7&&S.e.some(e=>e.s!==s&&armed(e)&&hyp(e.x-o.x,e.y-o.y)<9)?sides(o,s,o.cx,o.cy):[];if(!F.length){o.ph=2;continue}
+   let q=us.filter(u=>u.ty!=='col'&&u.ty!=='beh');const n=Math.min(us.length*(F.length>1?.3:.5)|0,(q.length/F.length)|0);if(n<1){o.ph=2;continue}
+   F.forEach((p,j)=>{q.sort((a,b)=>hyp(a.x-p[0],a.y-p[1])-hyp(b.x-p[0],b.y-p[1]));q.splice(0,n).forEach(u=>u.fg=j+1)});const d=hyp(o.cx-o.x,o.cy-o.y)||1;[o.hx,o.hy]=freeNear(o.x+(o.cx-o.x)/d*10.5,o.y+(o.cy-o.y)/d*10.5);o.fl=F.map(p=>[p[0],p[1]]);o.ph=1;o.dt=S.t;if(!s)ev('deploy',o.hx,o.hy,F.length)}
+  else if(o.ph===1){const L=us.filter(u=>u.fg===1||u.fg===2),k=L.filter(u=>o.fl[u.fg-1]&&hyp(u.x-o.fl[u.fg-1][0],u.y-o.fl[u.fg-1][1])<3.5).length;if(k>=L.length*.75||S.t-o.dt>14){o.ph=2;delete o.fl;if(!s)ev('charge',o.x,o.y)}}}}
+/* Va a perder si, contando lo que hay alrededor, su fuerza no llega a un tercio. Nunca se retira de una mente colmena a punto de completarse ni si el jugador insiste (fz) */
+function losing(o,s,us){if(o.fz||S.e.some(e=>e.ty==='obe'&&e.ch>.6))return false;const F=S.e.filter(e=>e.s!==s&&armed(e)&&(hyp(e.x-o.x,e.y-o.y)<9||hyp(e.x-o.cx,e.y-o.cy)<8));return F.length>0&&might(us.filter(u=>hyp(u.x-o.x,u.y-o.y)<18))<might(F)*.28}
+function retreat(o,s,us){const h=home(s,o.cx,o.cy);if(!h)return;delete o.ph;delete o.fl;delete o.mc;for(const u of us){u.fg=0;if(s)u.sq=0}if(o.o==='auto'){o.go=0;o.w8=S.t+25}else{const d=hyp(o.cx-h.x,o.cy-h.y)||1;[o.x,o.y]=freeNear(h.x+(o.cx-h.x)/d*4,h.y+(o.cy-h.y)/d*4);o.o='def'}
+ if(s)S.ai.wave=Math.max(S.ai.wave,S.t+30);else S.fall=S.t;ev('fall',o.cx,o.cy,s)}
 
 /* --- Recolectores --- */
 const okNode=(n,s)=>s?infl[cellOf(n.x,n.y)]<45:infl[cellOf(n.x,n.y)]>-28;
@@ -278,7 +306,7 @@ function squads(list,s){for(let i=0;i<list.length;i++){const o=list[i],us=S.e.fi
   const foe=e=>e.k==='b'&&e.s!==s&&!e.dead;
   if(o.o==='atk'){if(!S.e.some(e=>e.s!==s&&!e.dead&&hyp(e.x-o.x,e.y-o.y)<4)&&us.some(u=>hyp(u.x-o.x,u.y-o.y)<4)){const n=near(o.x,o.y,foe);if(n&&(s||hyp(n.x-o.x,n.y-o.y)<15)){o.x=n.x;o.y=n.y}else{o.o='def'}}}
   if(o.o==='auto'){const al=s?S.ai.al:S.al;if(al&&S.t-al.t<9){o.x=al.x;o.y=al.y;o.em=1;continue}o.em=0;
-   if(us.length<(o.go?4:Math.min(16,8+S.t/60))){o.go=0;const h=home(s,cx,cy);if(h){o.x=h.x+(W/2>h.x?4:-4);o.y=h.y}continue}
+   if(us.length<(o.go?4:Math.min(16,8+S.t/60))||S.t<(o.w8||0)){o.go=0;const h=home(s,cx,cy);if(h){o.x=h.x+(W/2>h.x?4:-4);o.y=h.y}continue}
    const ob=S.e.find(e=>e.ty==='obe'&&e.ch>.25),m=S.met.find(m=>hyp(m.x-cx,m.y-cy)<20),n=ob||m||near(cx,cy,foe);if(n){o.go=1;o.x=n.x;o.y=n.y}}}}
 
 /* --- Mente de la colmena --- */
@@ -288,7 +316,7 @@ function hive(dt){const D=DIFF[S.diff],A=S.ai,t=S.t,hs=S.e.filter(e=>e.ty==='col
  const us=S.e.filter(e=>e.s===1&&e.k==='u'&&e.ty!=='dro'),nd=count('dro')+ok.reduce((a,h)=>a+h.q.length,0),nf=count('foso'),ns=count('esp'),hr=ok[R()*ok.length|0];
  S.at.w=Math.min(3,t/(270*D.tech)|0);S.at.a=Math.min(3,t/(330*D.tech)|0);A.le++;
  /* Aprenden con el tiempo; perder una colmena los retrasa, pero no olvidan */
- {const l=A.le/D.tech,k=l>=420?3:l>=315?2:l>=210?1:0;if(k>S.at.tl){S.at.tl=k;ev('learn',hr.x,hr.y,k)}S.at.ai=S.at.tl>2?3:S.at.tl?2:1}
+ {const l=A.le/D.tech,k=l>=560?4:l>=420?3:l>=315?2:l>=210?1:0;if(k>S.at.tl){S.at.tl=k;ev('learn',hr.x,hr.y,k)}S.at.ai=S.at.tl>2?3:S.at.tl?2:1}
  if(nd<Math.min(14,ok.length*4)&&S.res[1]>=45)train('dro',1);
  if(nf<Math.min(ok.length,3)&&t>25)buy('foso',hr,3.2,5.5);
  const obe=S.e.find(e=>e.ty==='obe');
@@ -325,7 +353,7 @@ function step(){const dt=DT;if(S.over)return;S.t+=dt;S.st.played+=dt;
  for(const m of S.met){m.t-=dt;if(m.t<=0){for(const e of S.e)if(!e.dead){const d=hyp(e.x-m.x,e.y-m.y);if(d<2.3)hurt(e,70,2)}const a=S.n.length,K=m.k||'norm';if(!relAt(m.x,m.y,2)&&(K==='oro'||(K!=='lluv'&&R()<(K==='mini'?.3:.6))))mkRel(m.x,m.y,relPick(K==='oro'?true:undefined));cluster(m.x,m.y,K==='gran'?14:K==='oro'?5:K==='norm'?8:4,K==='gran'?130:100,K==='gran'?200:160,K==='gran'?2.8:2);for(let i=a;i<S.n.length;i++)S.n[i].rich=1;ev('meteor',m.x,m.y,K)}}S.met=S.met.filter(m=>m.t>0);
  if(S.e.some(e=>e.dead)){for(const e of S.e)if(e.dead)ID.delete(e.id);S.e=S.e.filter(e=>!e.dead)}
  S.ft+=dt;if(S.ft>=.5){spread(S.ft);S.ft=0;march(S.sq,0);march(S.asq,1)}
- S.ai.ts+=dt;if(S.ai.ts>=1){S.ai.ts=0;runIA(1);hive(1);squads(S.sq,0);squads(S.asq,1);form(S.sq,0);form(S.asq,1);
+ S.ai.ts+=dt;if(S.ai.ts>=1){S.ai.ts=0;runIA(1);hive(1);squads(S.sq,0);squads(S.asq,1);form(S.sq,0);form(S.asq,1);assault(S.sq,0);assault(S.asq,1);
   if(!count('colm'))end('victoria');else if(!count('base'))end('derrota')}
 }
 

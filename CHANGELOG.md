@@ -2,6 +2,13 @@
 
 La primera versión de esta lista es la que se ve en la portada del juego: `build.py` la lee de aquí.
 
+## 1.3.0 (2026-12-24)
+
+- Con IA 3, el ejército rodea al enemigo por dos flancos que atacan a la vez. Al defender, una reserva acude a donde te ataquen.
+- Con IA 4, manda una avanzadilla, busca el lado débil, sale al paso de las oleadas y se retira si va a perder. Repetir la orden le hace insistir.
+- Los alienígenas también aprenden estas tácticas.
+- Arreglado: en el móvil, tocar fuera de un menú abierto a veces no lo cerraba, sobre todo en horizontal o si el dedo se movía un poco.
+
 ## 1.2.0 (2026-12-24)
 
 - La táctica de tu ejército depende del nivel de tu IA. Con nivel 1 marcha junto y defiende en arco; con nivel 2 lleva los Titanes delante y deja detrás a Colosos y heridos.

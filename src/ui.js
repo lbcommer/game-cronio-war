@@ -15,8 +15,13 @@ onEv=(k,x,y,o)=>{if(G.quiet)return;if(VFX[k])VFX[k](x,y,o);if(G.demo)return;sfx(
  case'newHive':toast('Nueva colmena en crecimiento','alien',x,y);break;
  case'obe':toast('Los alienígenas despiertan una mente colmena. Si se completa, controlará tus máquinas y pierdes.','alien',x,y,12000);break;
  case'obeDown':toast('Mente colmena destruida. Tardarán en levantar otra.','good');break;
- case'hive':G.at=[x,y];toast('Colmena destruida. La mancha empieza a retirarse'+(S.at.tl<3?' y los alienígenas aprenden más despacio.':'.'),'good',x,y);break;
- case'learn':toast(['','Los alienígenas han aprendido a marchar juntos','Los alienígenas han aprendido a atacar en formación','Los alienígenas han aprendido a rodearte por los flancos'][o],'alien',null,null,8000);break;
+ case'hive':G.at=[x,y];toast('Colmena destruida. La mancha empieza a retirarse'+(S.at.tl<4?' y los alienígenas aprenden más despacio.':'.'),'good',x,y);break;
+ case'deploy':say(x,y+2.6,o>1?'Rodean por dos flancos':'Rodean por el lado débil','#ffd36b');break;
+ case'charge':say(x,y+2.6,'¡Todos a la vez!','#ffb0a5');break;
+ case'reserve':toast(`La reserva acude: ${o} vehículos`,'',x,y);break;
+ case'meet':toast('Tu ejército sale al paso de la oleada','',x,y);break;
+ case'fall':if(!o)toast('Tu IA retira al ejército: iba a perder. Repite la orden si quieres insistir.','bad',x,y,8000);else if(itf[cellOf(x,y)]<.5)toast('Los alienígenas se retiran','good',x,y);break;
+ case'learn':toast(['','Los alienígenas han aprendido a marchar juntos','Los alienígenas han aprendido a atacar en formación','Los alienígenas han aprendido a rodearte por los flancos','Los alienígenas han aprendido a buscar tu lado débil y a retirarse a tiempo'][o],'alien',null,null,8000);break;
  case'lostB':if(o.ty==='base')G.at=[x,y];toast(o.ty==='dat'?'Has perdido un datacenter':'Has perdido una base','bad',x,y);break;
  case'ia':toast(o===1?'Tu IA está en marcha. Todo rinde más y tus tropas se coordinan.':o>3?'¡AGI alcanzada! Tu civilización funciona al máximo.':`Tu IA sube a nivel ${o}: ${IA[o].n}. ${TAC[o]}`,o>3?'gold':'good',null,null,8000);cards();break;
  case'iaOff':toast('Sin datacenters, tu IA se ha apagado. Construye otro para recuperarla.','bad',null,null,9000);cards();break;
@@ -44,8 +49,13 @@ const TABS={con:'Construir',uni:'Vehículos',ia:'IA'},TI={con:'fab',uni:'tit',ia
 function tabs(){$('tabs').innerHTML='';for(const k in TABS){const b=document.createElement('button');b.id='t-'+k;b.setAttribute('aria-label',TABS[k]);b.setAttribute('aria-pressed',G.tab===k&&!(PH.matches&&G.shut));if(k==='ia')b.innerHTML='<i class="ring"><b></b></i>';else b.append(pic(TI[k]));if(k==='uni')b.insertAdjacentHTML('beforeend','<span class="k"></span>');b.onclick=()=>{sfx('ui');openTab(k,PH.matches&&!G.shut&&G.tab===k)};$('tabs').append(b)}}
 const LS=matchMedia('(max-height:560px) and (min-width:561px)');
 function openTab(k,shut){G.tab=k;G.shut=!!shut;app.classList.toggle('shut',G.shut);if(!shut&&PH.matches){G.sel=0;panel()}tip();tabs();cards()}
-/* Móvil: tocar fuera del menú abierto lo cierra. En el mapa lo hace tap(), y ese toque no da órdenes */
-addEventListener('click',e=>{if(PH.matches&&!G.shut&&!G.demo&&!G.mode&&e.target!==cv&&!e.target.closest('#tabs,#cards,#tip'))openTab(G.tab,true)},true);
+/* Móvil: tocar fuera del menú abierto lo cierra al apoyar el dedo, aunque luego tiemble o arrastre, y ese toque no da órdenes (G.eat).
+   Los botones esperan al clic, para que no se muevan bajo el dedo. No basta el clic para todo: Safari no lo emite en zonas sin botones */
+const away=e=>PH.matches&&!G.shut&&!G.demo&&!G.mode&&!e.target.closest('#tabs,#cards,#tip');
+{let w=0;addEventListener('pointerdown',e=>{G.eat=null;w=0;if(!away(e))return;if(e.target.closest('button,#guide')){w=1;return}G.eat=e.pointerId;openTab(G.tab,true)},true);
+addEventListener('click',e=>{w=0;G.was=null;if(away(e)){G.was=G.tab;openTab(G.tab,true)}},true);
+/* Si el dedo resbala sobre un botón no hay clic: se cierra igual */
+for(const k of['pointerup','pointercancel'])addEventListener(k,()=>{if(w)setTimeout(()=>{if(w&&PH.matches&&!G.shut&&!G.mode)openTab(G.tab,true);w=0},120)},true)}
 function relayout(){const h=$('body2');if($('army').parentNode!==h)h.append($('army'));if(S&&!G.demo)openTab(G.tab,PH.matches&&G.shut)}
 function pads(){const t=$('top').offsetHeight,d=$('dock').offsetHeight;PAD.t=t;PAD.b=d;app.style.setProperty('--tp',t+'px');const k=stage.getBoundingClientRect().bottom-$('body2').getBoundingClientRect().top;if(!PH.matches)PAD.b=k;if(LS.matches)PAD.b=20;app.style.setProperty('--dk',d+'px');app.style.setProperty('--bk',k+'px')}
 const shown=()=>PH.matches?LIST[G.tab]:[...LIST.con,...LIST.uni],KEYS={base:'1',fab:'2',tor:'3',ant:'4',dat:'5',rec:'6',lin:'7',tit:'8',col:'9',ia:'T',auto:'Q',ret:'E',emp:'F'};
@@ -59,7 +69,7 @@ function cards(){const box=$('cards');box.innerHTML='';G.isig='';if(PH.matches){
  grp('Construir',...LIST.con.map(slot));grp('IA',a);grp('Fabricar',...LIST.uni.map(slot));hud(true)}
 /* Por qué no se puede todavía */
 function why(k){const D=BT[k]||UT[k];if(!D)return'';if(UT[k]&&k!=='rec'){if(!S.e.some(b=>b.ty==='fab'&&b.pr>=1))return count('fab')?'La fábrica está en obras':'Primero necesitas una fábrica';if(D.lv&&!S.e.some(b=>b.ty==='base'&&b.lv>=D.lv))return'Necesitas una base de nivel 2'}if(k==='dat'&&count('dat')>=3)return'Ya tienes el máximo, tres';return''}
-const TAC=['','Tus tropas marchan juntas y defienden en arco.','Titanes delante; Colosos y heridos, detrás.','Atacan también por los flancos.','Aplica todas las tácticas.'];
+const TAC=['','Tus tropas marchan juntas y defienden en arco.','Titanes delante; Colosos y heridos, detrás.','Flancos que atacan a la vez y una reserva para defender.','Avanzadilla, ataque al lado débil y retirada a tiempo.'];
 const iaFx=L=>{const p=v=>Math.round(v)+'\u00a0%';return`Ataque +${p(15*L)}, blindaje ${p(10.5*L)}, extracción +${p(20*L)}, fábricas +${p(12*L)}. ${TAC[L]}`};
 const HELP={auto:['Auto','Tus tropas deciden solas qué defender y qué atacar.'],ret:['Replegar','Vuelven a la base más cercana y se reparan.'],emp:['Bomba EMP','Congela todo en una zona durante 11 segundos, también la mente colmena.']};
 function help(k){const D=BT[k]||UT[k];if(D){const w=why(k),f=D.cost-S.res[0];return[D.n,D.d,w||(f>0?`Te faltan ${Math.ceil(f)} de cronio`:''),D.cost]}
@@ -90,9 +100,9 @@ function armyUI(){$('army').innerHTML='<h3 id="arm"></h3>'+[['auto','Auto'],['re
 const team=()=>S.e.filter(e=>e.k==='u'&&!e.s&&UT[e.ty].dmg);
 function order(k){audioOn();tip();sfx('ui');const o=S.sq[0];if(o.o===k)o.o='def';else{o.o=k;o.go=0}if(o.o==='ret')for(const u of team())u.rv=0;if(PH.matches)toast(o.o==='auto'?'Auto: tus tropas deciden solas':o.o==='ret'?'Replegar: vuelven a la base a reparar':'Tropas a tus órdenes','',null,null,2200);hud(true)}
 function aimStasis(){audioOn();if(S.fst>0)return setMode({k:'stasis'});if(S.scd>0)return no(`La EMP se recarga en ${Math.ceil(S.scd)} s`);if(S.res[0]<120)return no('La bomba EMP cuesta 120 de cronio');setMode({k:'stasis'})}
-function command(o,x,y){const t=team();if(!t.length)return;const[a,b]=freeNear(clamp(x,1,W-2),clamp(y,1,H-2));S.sq[0]={o,x:a,y:b};S.st.cmd++;G.ping={x:a,y:b,t:1,o};G.plan=now;sfx('ui');hud(true);const p=planTxt(S.sq[0]);if(p)say(a,b+2.6,p,o==='atk'?'#ffb0a5':'#bffcff')}
+function command(o,x,y){const t=team();if(!t.length)return;const[a,b]=freeNear(clamp(x,1,W-2),clamp(y,1,H-2));S.sq[0]={o,x:a,y:b};if(S.t-(S.fall||-99)<25)S.sq[0].fz=1;S.st.cmd++;G.ping={x:a,y:b,t:1,o};G.plan=now;sfx('ui');hud(true);const p=planTxt(S.sq[0]);if(p)say(a,b+2.6,p,o==='atk'?'#ffb0a5':'#bffcff')}
 /* Qué hará el ejército con la orden, según tu IA */
-function planTxt(o){const L=tac(0),q=squad(0,0);if(!L||q.length<3)return'';const c=q.some(u=>u.ty==='col')&&q.some(u=>u.ty!=='col'),f=L>2&&q.some(u=>u.id%3&&hyp(u.x-o.x,u.y-o.y)>9);return o.o==='atk'?f?'Ataque por los flancos':L>1&&c?'Ataque en formación':'Ataque en grupo':L>1&&c?'Defensa en arco, Colosos detrás':'Defensa en arco'}
+function planTxt(o){const L=tac(0),q=squad(0,0);if(!L||q.length<3)return'';const c=q.some(u=>u.ty==='col')&&q.some(u=>u.ty!=='col'),f=L>2&&q.length>5&&q.some(u=>hyp(u.x-o.x,u.y-o.y)>12);return o.o==='atk'?f?(L>3?'Ataque por el lado débil':'Ataque por dos flancos'):L>1&&c?'Ataque en formación':'Ataque en grupo':L>1&&c?'Defensa en arco, Colosos detrás':'Defensa en arco'}
 /* El plan sobre el mapa: la ruta del grueso, los rodeos y el arco que van a formar */
 let RT=null;
 function route(o){const k=[o.mk,o.mc,S.t*2|0].join();if(RT&&RT.k===k)return RT;const f=flow(o.mk),q=squad(0,0).map(u=>[f[cellOf(u.x,u.y)],u]).filter(a=>a[0]>=0).sort((a,b)=>a[0]-b[0]);if(!q.length)return null;const u=q[q.length>>1][1];let x=u.x,y=u.y;const P=[[x,y]];
@@ -101,9 +111,11 @@ function plan(x,X,Y){const o=S.sq[0],L=tac(0);if(!L||S.over||o.o==='ret')return;
  const head=(a,b,g,s)=>poly(x,[a,b,a-Math.cos(g-.5)*s,b-Math.sin(g-.5)*s,a-Math.cos(g+.5)*s,b-Math.sin(g+.5)*s],k);
  if(r&&r.P.length>1){const P=r.P.map(p=>[X(p[0]),Y(p[1])]),n=P.length,[ex,ey]=P[n-1],[qx,qy]=P[n-2],g=Math.atan2(ey-qy,ex-qx),l=hyp(ex-qx,ey-qy),c=Math.min(26,l*.5);
   if(hyp(P[0][0]-ex,P[0][1]-ey)>70){P[n-1]=[ex-Math.cos(g)*c,ey-Math.sin(g)*c];x.globalAlpha=.55;x.strokeStyle=k;x.lineWidth=3;x.setLineDash([10,7]);x.lineDashOffset=CALM?0:-now*16;x.beginPath();x.moveTo(...P[0]);for(let i=1;i<n-1;i++)x.quadraticCurveTo(...P[i],(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2);x.lineTo(...P[n-1]);x.stroke();
-   if(o.o==='atk'&&L>2)for(const s of[-1,1]){const a=g+s*1.45,R=7*T,A=ex+Math.cos(a)*R,B=ey+Math.sin(a)*R,m=ex-Math.cos(g)*R*1.5,z=ey-Math.sin(g)*R*1.5,h=Math.atan2(ey-B,ex-A);x.beginPath();x.moveTo(m,z);x.quadraticCurveTo(m+Math.cos(g+Math.PI/2)*s*R*.9,z+Math.sin(g+Math.PI/2)*s*R*.9,A,B);x.lineTo(A+Math.cos(h)*R*.45,B+Math.sin(h)*R*.45);x.stroke();x.setLineDash([]);head(A+Math.cos(h)*R*.6,B+Math.sin(h)*R*.6,h,12);x.setLineDash([10,7])}
+   if(L===3&&r.n>5&&o.ph===0)for(const s of[-1,1]){const a=g+s*1.45,R=7*T,A=ex+Math.cos(a)*R,B=ey+Math.sin(a)*R,m=ex-Math.cos(g)*R*1.5,z=ey-Math.sin(g)*R*1.5,h=Math.atan2(ey-B,ex-A);x.beginPath();x.moveTo(m,z);x.quadraticCurveTo(m+Math.cos(g+Math.PI/2)*s*R*.9,z+Math.sin(g+Math.PI/2)*s*R*.9,A,B);x.lineTo(A+Math.cos(h)*R*.45,B+Math.sin(h)*R*.45);x.stroke();x.setLineDash([]);head(A+Math.cos(h)*R*.6,B+Math.sin(h)*R*.6,h,12);x.setLineDash([10,7])}
    x.setLineDash([]);head(P[n-1][0]+Math.cos(g)*10,P[n-1][1]+Math.sin(g)*10,g,15);x.globalAlpha=1}}
- if(!at&&o.f&&(o.em||r||now-(G.plan||-99)<5)){const c=o.R-2.2,a=X(o.x)-Math.cos(o.a)*c*T,b=Y(o.y)-Math.sin(o.a)*c*T,R=(o.R+.9)*T;x.globalAlpha=.6;x.strokeStyle=k;x.lineWidth=2.5;x.beginPath();x.arc(a,b,R,o.a-.85,o.a+.85);x.stroke();for(const d of[-.5,0,.5]){const g=o.a+d;head(a+Math.cos(g)*(R+8),b+Math.sin(g)*(R+8),g,7)}x.globalAlpha=1}}
+ if(o.ph===1&&o.fl){const tx=X(o.x),ty=Y(o.y),go=(p,q)=>{const g=Math.atan2(ty-q[1],tx-q[0]),d=hyp(tx-q[0],ty-q[1])*.5,ex=q[0]+Math.cos(g)*d,ey=q[1]+Math.sin(g)*d;x.beginPath();x.moveTo(...p);x.lineTo(...q);x.lineTo(ex,ey);x.stroke();x.setLineDash([]);head(ex+Math.cos(g)*10,ey+Math.sin(g)*10,g,13);x.setLineDash([10,7])};
+  x.globalAlpha=.6;x.strokeStyle=k;x.lineWidth=3;x.setLineDash([10,7]);x.lineDashOffset=CALM?0:-now*16;const h=[X(o.hx),Y(o.hy)];go(h,h);for(const p of o.fl)go(h,[X(p[0]),Y(p[1])]);x.setLineDash([]);x.globalAlpha=1}
+ if(!at&&o.f&&(o.em||o.ix||r||now-(G.plan||-99)<5)){const c=o.R-2.2,a=X(o.ix||o.x)-Math.cos(o.a)*c*T,b=Y(o.iy||o.y)-Math.sin(o.a)*c*T,R=(o.R+.9)*T;x.globalAlpha=.6;x.strokeStyle=k;x.lineWidth=2.5;x.beginPath();x.arc(a,b,R,o.a-.85,o.a+.85);x.stroke();for(const d of[-.5,0,.5]){const g=o.a+d;head(a+Math.cos(g)*(R+8),b+Math.sin(g)*(R+8),g,7)}x.globalAlpha=1}}
 
 /* Un toque en un meteorito manda un vehículo; otro lo cancela. No abre ningún cartel: todo se ve en el mapa */
 function send(r){const n=performance.now(),go=team().find(u=>u.rv===r.id);audioOn();if(G.rt&&G.rt[0]===r.id&&n-G.rt[1]<350)return;G.rt=[r.id,n];
@@ -136,7 +148,7 @@ const GUIDE=[
  ['Al ataque','Reúne 10 vehículos y toca una colmena para atacarla.',()=>S.st.hives>0,'uni']];
 function guide(){if(!G.guide||G.demo||S.over||G.gi>=GUIDE.length){$('guide').hidden=true;return}while(G.gi<GUIDE.length&&GUIDE[G.gi][2]())G.gi++;if(G.gi>=GUIDE.length){$('guide').hidden=true;return}$('guide').hidden=false;txt($('gt'),GUIDE[G.gi][0]);txt($('gd'),GUIDE[G.gi][1])}
 $('gx').onclick=e=>{e.stopPropagation();G.guide=false;guide()};
-$('guide').onclick=()=>{const g=GUIDE[G.gi];if(!g||!g[3])return;if(g[3]!=='rel'){if(PH.matches)openTab(g[3]);else if(g[3]==='ia')card('dat');return}const h=home(0,MAP.A.x,MAP.A.y),q=h&&S.rel.map(r=>[hyp(r.x-h.x,r.y-h.y),r]).sort((a,b)=>a[0]-b[0])[0];if(q){if(PH.matches)openTab(G.tab,true);goTo(q[1].x,q[1].y);G.sel=0;G.ping={x:q[1].x,y:q[1].y,t:1.6,o:'def'};panel()}};
+$('guide').onclick=()=>{const g=GUIDE[G.gi];if(!g||!g[3])return;if(g[3]!=='rel'){if(PH.matches){if(!G.was)openTab(g[3])}else if(g[3]==='ia')card('dat');return}const h=home(0,MAP.A.x,MAP.A.y),q=h&&S.rel.map(r=>[hyp(r.x-h.x,r.y-h.y),r]).sort((a,b)=>a[0]-b[0])[0];if(q){if(PH.matches)openTab(G.tab,true);goTo(q[1].x,q[1].y);G.sel=0;G.ping={x:q[1].x,y:q[1].y,t:1.6,o:'def'};panel()}};
 
 /* HUD */
 function hud(force){if(G.demo&&!force)return;txt($('rn'),Math.floor(S.res[0]));G.gain.push([S.st.played,S.st.got]);while(G.gain.length>2&&S.st.played-G.gain[0][0]>30)G.gain.shift();const a=G.gain[0],dt=S.st.played-a[0];txt($('rr'),`+${dt>3?Math.max(0,Math.round((S.st.got-a[1])/dt*60)):0}`);
@@ -178,8 +190,8 @@ function arrows(dt){const L=[];if(!G.demo&&!S.over){const al=S.al&&S.t-S.al.t<6?
 const PT=new Map();let drag=null,pin=null;
 cv.onpointerdown=e=>{audioOn();if(G.demo)return;cv.setPointerCapture(e.pointerId);PT.set(e.pointerId,[e.offsetX,e.offsetY]);const w=toWorld(e.offsetX,e.offsetY),gm=G.touch&&G.mode&&G.mode.k==='build';if(!gm)G.hov=w;if(pin)return;if(e.button===2)smart(...w);else{drag={x:e.offsetX,y:e.offsetY,cx:cam.x,cy:cam.y,mv:0,gh:gm&&G.hov&&hyp(G.hov[0]-w[0],G.hov[1]-w[1])<2.2?[...G.hov]:null}}};
 cv.onpointermove=e=>{if(!(G.touch&&G.mode&&G.mode.k==='build'))G.hov=toWorld(e.offsetX,e.offsetY);if(!PT.has(e.pointerId))return;PT.set(e.pointerId,[e.offsetX,e.offsetY]);if(pin)return;
- if(drag){const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;if(hyp(dx,dy)>7&&!drag.mv)drag.mv=1;if(drag.gh&&drag.mv){G.hov=[drag.gh[0]+dx/cam.z/T,drag.gh[1]+dy/cam.z/T];ghostUI();return}if(drag.mv===1){cam.tx=cam.tz=null;cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;limit()}}};
-cv.onpointerup=cv.onpointercancel=e=>{PT.delete(e.pointerId);if(pin)return;if(drag&&!drag.mv&&e.type==='pointerup'&&!twice(e))tap(...toWorld(e.offsetX,e.offsetY),e.pointerType);drag=null};
+ if(drag){const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;if(hyp(dx,dy)>(G.touch?12:7)&&!drag.mv)drag.mv=1;if(drag.gh&&drag.mv){G.hov=[drag.gh[0]+dx/cam.z/T,drag.gh[1]+dy/cam.z/T];ghostUI();return}if(drag.mv===1){cam.tx=cam.tz=null;cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;limit()}}};
+cv.onpointerup=cv.onpointercancel=e=>{PT.delete(e.pointerId);if(pin)return;if(drag&&!drag.mv&&e.type==='pointerup'&&G.eat!==e.pointerId&&!twice(e))tap(...toWorld(e.offsetX,e.offsetY),e.pointerType);drag=null};
 /* Doble toque en terreno libre: vuelve a la vista normal y deshace la orden que dio el primer toque. Con la vista ya normal no hace nada especial */
 let LT=null;
 function twice(e){const n=e.timeStamp,X=e.offsetX,Y=e.offsetY,[x,y]=toWorld(X,Y),p=LT;LT=null;
@@ -200,7 +212,7 @@ for(const k of['gesturestart','gesturechange'])addEventListener(k,e=>e.preventDe
 stage.addEventListener('wheel',e=>{if(G.demo)return;e.preventDefault();setZoom(cam.z*Math.exp(-e.deltaY*.0014),e.offsetX,e.offsetY)},{passive:false});
 function smart(x,y){if(S.over)return;if(G.mode){setMode(null);return}const f=S.e.some(e=>e.s&&hyp(e.x-x,e.y-y)<e.r+1.2);command(f||infl[cellOf(x,y)]<-25?'atk':'def',x,y)}
 function tap(x,y){if(S.over){if(G.fin&&!G.fin.done)showEnd();return}const m=G.mode;if(m){if(m.k==='build'&&G.touch){G.hov=[x,y];ghostUI();return}if(m.k==='build'){const e=canPlace(m.ty,x,y);if(e){no(e);return}place(m.ty,x,y);if(!(m.ty==='tor'&&S.res[0]>=BT.tor.cost))setMode(null)}else if(stasis(x,y))setMode(null);hud(true);return}
- if(PH.matches&&!G.shut){openTab(G.tab,true);return}const had=G.sel;
+ const had=G.sel;
  const rl=S.rel.find(r=>hyp(r.x-x,r.y-y)<1.4);if(rl){G.sel=0;panel();send(rl);return}
  const b=near(x,y,e=>e.k==='b'&&hyp(e.x-x,e.y-.5-y)<e.r+.7);if(b&&b.s){if(team().length){G.sel=0;command('atk',b.x,b.y);panel();return}}G.sel=0;if(b){sfx('ui');G.sel=b.id}else if(!had)smart(x,y);panel()}
 {const m=$('map');const go=e=>{if(pin)return;const r=m.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(e.button===2){smart(x,y);m._o=1;return}if(m._o)return;cam.tx=null;cam.x=x*T;cam.y=y*T;limit()};m.onpointerdown=e=>{m._o=0;m.setPointerCapture(e.pointerId);go(e)};m.onpointermove=e=>{if(e.buttons&1)go(e)};m.oncontextmenu=e=>e.preventDefault()}
