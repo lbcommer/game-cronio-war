@@ -2,6 +2,12 @@
 
 La primera versión de esta lista es la que se ve en la portada del juego: `build.py` la lee de aquí.
 
+## 1.5.0 (2026-12-24)
+
+- Las antenas llegan más lejos: 16 casillas en lugar de 15, y 18, 20 y 22 cuando tu IA es Autónoma, Experta y AGI. Si la IA baja de nivel, la red encoge, pero lo construido sigue en pie.
+- La bomba EMP se recarga 5 segundos antes por cada nivel de IA, de 50 segundos a 30 con AGI.
+- Antes de entrenar la IA se ve qué ganas, con el antes y el después: daño, blindaje, extracción, fábricas, antenas y EMP.
+
 ## 1.4.0 (2026-12-24)
 
 - Tu red: solo se construye cerca de tus edificios terminados. Un vehículo ya no sirve para fundar una base lejana, ni se pueden encadenar edificios en obras.
