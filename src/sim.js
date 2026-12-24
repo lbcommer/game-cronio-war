@@ -14,7 +14,7 @@ const UT={
  beh:{s:1,n:'Behemot',hp:460,sp:1.15,cost:230,bt:17,r:.85,dmg:46,cd:2.3,rng:6.4,spl:1.4,sh:'espora'}
 };
 const BT={
- base:{s:0,n:'Base',hp:1000,cost:350,bt:24,r:1.5,dmg:12,cd:.8,rng:6,sh:'laser',em:9,es:3.6,d:'Centro de recogida. Fabrica recolectores, repara y limpia el terreno.'},
+ base:{s:0,n:'Base',hp:1000,cost:350,bt:24,r:1.5,dmg:12,cd:.8,rng:6,sh:'laser',em:9,es:3.6,d:'Centro de recogida. Fabrica recolectores, repara, limpia el terreno y extiende tu red.'},
  fab:{s:0,n:'Fábrica',hp:480,cost:140,bt:11,r:1.15,em:4,es:2.2,d:'Construye vehículos con inteligencia artificial.'},
  tor:{s:0,n:'Torreta',hp:340,cost:75,bt:6,r:.65,dmg:15,cd:.65,rng:6.6,sh:'laser',em:3.4,es:2.4,d:'Defensa fija. También sirve para sujetar terreno.'},
  ant:{s:0,n:'Antena',hp:200,cost:80,bt:6,r:.6,em:6,es:3,d:'Extiende tu red para construir más lejos, y más con cada nivel de IA. Limpia la interferencia, que desvía tus disparos.'},
@@ -31,7 +31,7 @@ const iaMax=()=>{const n=dats();return n?Math.min(4,n+1):0},iaLv=()=>Math.min(S.
 /* Datacenters que hacen falta para recuperar el nivel o entrenar el siguiente; 0 si no falta ninguno */
 const iaNd=()=>{const l=iaMax();return!l?1:S.ia>l?S.ia-1:S.ia<4&&S.ia===l?S.ia:0};
 /* Alcance de la antena en casillas y segundos de recarga de la EMP */
-const antR=L=>16+2*Math.max(0,L-1),empT=L=>50-5*L;
+const antR=L=>22+2*Math.max(0,L-1),empT=L=>50-5*L;
 function applyIA(){const L=iaLv();S.th={r:antR(L),e:empT(L),w:.75*L,a:.75*L,x:.8*L,s:.75*L,p:1+.12*L,ai:L>=3?3:L>=1?2:1,tl:L}}
 const iaCost=()=>S.ia<4?(S.fia>0?0:IA[S.ia+1].c):null;
 function trainIA(){const c=iaCost();if(c===null)return'Tu IA ya es AGI';if(!dats())return'Necesitas un datacenter';if(iaNd())return`Necesitas ${iaNd()} datacenters en pie`;if(S.tr>0)return'Ya se está entrenando';if(S.res[0]<c)return'Te falta cronio';if(S.fia>0)S.fia--;else S.res[0]-=c;S.tr=.001;ev('train',0,0);return''}
@@ -292,8 +292,8 @@ function stamp(b,r,f){for(let y=Math.max(0,b.y-r|0);y<=Math.min(H-1,b.y+r);y++)f
 function siteOk(x,y,r){for(let j=-r;j<=r;j+=.5)for(let i=-r;i<=r;i+=.5)if(hyp(i,j)<=r&&blocked(x+i,y+j))return'Hay roca en medio';
  for(const b of S.e)if(b.k==='b'&&!b.dead&&hyp(b.x-x,b.y-y)<b.r+r+.35)return'Muy pegado a otro edificio';
  for(const n of S.n)if(hyp(n.x-x,n.y-y)<r+.45)return'Hay cristales de cronio';if(relAt(x,y,r+.9))return'Hay un meteorito enterrado';return''}
-/* La red: se construye cerca de un edificio terminado, y las antenas llegan más lejos */
-const redT=ty=>ty==='ant'?S.th.r:10,redR=b=>b.k==='b'&&!b.s&&!b.dead&&b.pr>=1?redT(b.ty):0;
+/* La red: se construye cerca de un edificio terminado, más lejos desde una base y aún más desde una antena */
+const redT=ty=>ty==='ant'?S.th.r:ty==='base'?16:10,redR=b=>b.k==='b'&&!b.s&&!b.dead&&b.pr>=1?redT(b.ty):0;
 function canPlace(ty,x,y){const D=BT[ty];const e=siteOk(x,y,D.r);if(e)return e;if(infl[cellOf(x,y)]<-20)return'Terreno contaminado';
  if(!S.e.some(e=>hyp(e.x-x,e.y-y)<redR(e)))return S.e.some(e=>e.k==='b'&&!e.s&&e.pr<1&&hyp(e.x-x,e.y-y)<redT(e.ty))?'Espera a que terminen las obras cercanas':'Fuera de tu red: acércate con una antena';
  if(ty==='dat'&&count('dat')>=3)return'Tres datacenters son el máximo';if(S.res[0]<D.cost)return'Te falta cronio';return''}

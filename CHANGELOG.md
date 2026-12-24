@@ -2,6 +2,11 @@
 
 La primera versión de esta lista es la que se ve en la portada del juego: `build.py` la lee de aquí.
 
+## 1.7.0 (2026-12-24)
+
+- Fundar bases lejanas es más fácil. Las antenas llegan a 22 casillas en lugar de 16, y a 24, 26 y 28 con IA Autónoma, Experta y AGI.
+- Tus bases también extienden más la red, 16 casillas en lugar de 10, así que la primera antena puede ir más lejos.
+
 ## 1.6.0 (2026-12-24)
 
 - Las oleadas tienen objetivo y el aviso lo dice. Un asalto va a lo más cercano; un sabotaje, con pocos y rápidos, a una antena alejada de tus bases, y a veces es una distracción porque la siguiente oleada llega enseguida; y una caza de IA, con los más fuertes, a un datacenter.
