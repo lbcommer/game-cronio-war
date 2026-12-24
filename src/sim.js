@@ -18,7 +18,7 @@ const BT={
  fab:{s:0,n:'Fábrica',hp:480,cost:140,bt:11,r:1.15,em:4,es:2.2,d:'Construye vehículos con inteligencia artificial.'},
  tor:{s:0,n:'Torreta',hp:340,cost:75,bt:6,r:.65,dmg:15,cd:.65,rng:6.6,sh:'laser',em:3.4,es:2.4,d:'Defensa fija. También sirve para sujetar terreno.'},
  ant:{s:0,n:'Antena',hp:200,cost:80,bt:6,r:.6,em:6,es:3,d:'Limpia la interferencia y la contaminación a su alrededor.'},
- dat:{s:0,n:'Datacenter IA',hp:800,cost:180,bt:14,r:1.4,em:5,es:2.4,d:'Enciende tu IA. Cada nivel mejora todo a la vez: ataque, blindaje, extracción, fábricas y coordinación.'},
+ dat:{s:0,n:'Datacenter IA',hp:800,cost:180,bt:14,r:1.4,em:5,es:2.4,d:'Enciende tu IA. Cada nivel mejora todo a la vez: ataque, blindaje, extracción, fábricas y táctica.'},
  colm:{s:1,n:'Colmena',hp:1500,cost:260,bt:22,r:1.55,dmg:13,cd:.9,rng:6,sh:'pulso',es:2.4},
  foso:{s:1,n:'Foso de cría',hp:420,cost:110,bt:10,r:1.1,em:4,es:1.6},
  esp:{s:1,n:'Espina',hp:300,cost:75,bt:7,r:.6,dmg:14,cd:.8,rng:6.2,sh:'acido',em:4,es:1.6},
@@ -28,7 +28,7 @@ const BT={
 const IA=[{n:'Apagada'},{n:'Asistente',c:0,t:1},{n:'Autónoma',c:220,t:32},{n:'Experta',c:380,t:46},{n:'AGI',c:600,t:62}];
 const dats=()=>S.e.filter(e=>e.ty==='dat'&&e.pr>=1&&!e.dead).length;
 const iaLv=()=>dats()?S.ia:0;
-function applyIA(){const L=iaLv();S.th={w:.75*L,a:.75*L,x:.8*L,s:.75*L,p:1+.12*L,ai:L>=3?3:L>=1?2:1}}
+function applyIA(){const L=iaLv();S.th={w:.75*L,a:.75*L,x:.8*L,s:.75*L,p:1+.12*L,ai:L>=3?3:L>=1?2:1,tl:L}}
 const iaCost=()=>S.ia<4?(S.fia>0?0:IA[S.ia+1].c):null;
 function trainIA(){const c=iaCost();if(c===null)return'Tu IA ya es AGI';if(!dats())return'Necesitas un datacenter';if(S.tr>0)return'Ya se está entrenando';if(S.res[0]<c)return'Te falta cronio';if(S.fia>0)S.fia--;else S.res[0]-=c;S.tr=.001;ev('train',0,0);return''}
 function runIA(dt){const n=dats();if(n&&!S.ia){S.ia=1;applyIA();ev('ia',0,0,1)}if(n&&S.tr>0){S.tr+=dt/IA[S.ia+1].t*(.6+.4*n);if(S.tr>=1){S.tr=0;S.ia++;applyIA();ev('ia',0,0,S.ia)}}if(S.on!==!!n){if(S.on&&!n&&S.ia)ev('iaOff',0,0);S.on=!!n;applyIA()}}
@@ -109,10 +109,10 @@ function cluster(cx,cy,n,lo,hi,rad=2.2){let k=0;for(let t=0;t<60&&k<n;t++){const
 
 function newGame(diff='normal',seed=(Math.random()*1e9)|0){
  MAP=genMap(seed);flows.clear();infl.fill(0);itf.fill(0);ID=new Map();
- S={v:2,seed,diff,rng:seed^0x5bd1,t:0,nid:1,res:[320,150],ia:0,tr:0,fia:0,on:false,th:{},at:{w:0,a:0,ai:1,s:0,x:0},e:[],n:[],shots:[],
+ S={v:2,seed,diff,rng:seed^0x5bd1,t:0,nid:1,res:[320,150],ia:0,tr:0,fia:0,on:false,th:{},at:{w:0,a:0,ai:1,tl:0,s:0,x:0},e:[],n:[],shots:[],
   met:[],rel:[],mt:55,stz:[],pul:[],scd:0,sq:[{o:'def',x:MAP.A.x+(MAP.A.x<W/2?3.4:-3.4),y:MAP.A.y}],
   asq:[{o:'def',x:MAP.B.x,y:MAP.B.y},{o:'def',x:MAP.B.x,y:MAP.B.y},{o:'def',x:MAP.B.x,y:MAP.B.y}],
-  ai:{wave:130*DIFF[diff].wave,wn:0,exp:DIFF[diff].exp,pul:120,maq:DIFF[diff].maq,al:null,ts:0,sent:0},al:null,ft:0,bt:0,
+  ai:{wave:130*DIFF[diff].wave,wn:0,exp:DIFF[diff].exp,pul:120,maq:DIFF[diff].maq,le:0,al:null,ts:0,sent:0},al:null,ft:0,bt:0,
   st:{played:0,hives:0,kills:0,lost:0,got:0,cmd:0,maxd:0},dom:[0,0],over:null};applyIA();
  const{A,B}=MAP;
  for(const[p,o]of[[A,B],[B,A]]){const a=Math.atan2(o.y-p.y,o.x-p.x);for(const[da,d]of[[.7,5.5],[-.8,7]]){cluster(clamp(p.x+Math.cos(a+da)*d,3,W-4),clamp(p.y+Math.sin(a+da)*d,3,H-4),6,90,140)}}
@@ -131,7 +131,7 @@ function newGame(diff='normal',seed=(Math.random()*1e9)|0){
 /* --- Guardado --- */
 const enc=a=>{let s='';for(let i=0;i<N;i++)s+=String.fromCharCode(200+Math.round(a[i]));return s};
 const pack=()=>JSON.stringify(S,(k,v)=>typeof v==='number'&&v%1?Math.round(v*1000)/1000:v);
-function unpack(h){S=typeof h.j==='string'?JSON.parse(h.j):h.j;for(let i=0;i<N;i++)infl[i]=h.f.charCodeAt(i)-200;if(!S.rel)S.rel=[];ID=new Map(S.e.map(e=>[e.id,e]))}
+function unpack(h){S=typeof h.j==='string'?JSON.parse(h.j):h.j;for(let i=0;i<N;i++)infl[i]=h.f.charCodeAt(i)-200;if(!S.rel)S.rel=[];ID=new Map(S.e.map(e=>[e.id,e]));if(S.ai.le==null){S.ai.le=S.t;S.at.tl=S.at.ai>2?3:S.at.ai-1}S.th.tl=iaLv()}
 
 /* --- Rutas --- */
 function flow(c){let f=flows.get(c);if(f)return f;if(flows.size>90)flows.clear();
@@ -148,7 +148,7 @@ function way(x,y,tx,ty){if(hyp(tx-x,ty-y)<16&&clear(x,y,tx,ty))return[tx,ty];[tx
   if(bn<0)break;c=bn;const p=[c%W+.5,(c/W|0)+.5];if(!best||clear(x,y,p[0],p[1]))best=p;else break}
  return best||[tx,ty]}
 const turn=(a,b,m)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return a+clamp(d,-m,m)};
-function steer(u,tx,ty,dt){const sp=UT[u.ty].sp*(u.c?.9:1)*(u.bo>0?1.25:1);u.pt=(u.pt||0)-dt;
+function steer(u,tx,ty,dt,v=99){const sp=Math.min(v,UT[u.ty].sp*(u.c?.9:1)*(u.bo>0?1.25:1));u.pt=(u.pt||0)-dt;
  if(u.pt<=0||hyp(u.wx-u.x,u.wy-u.y)<.3){u.pt=.3+R()*.15;[u.wx,u.wy]=way(u.x,u.y,tx,ty)}
  const dx=u.wx-u.x,dy=u.wy-u.y,d=hyp(dx,dy);if(d<.05)return;const m=Math.min(sp*dt,d),g=Math.atan2(dy,dx);u.a=turn(u.a,g,dt*7);
  const k=Math.max(.25,Math.cos(u.a-g)),vx=dx/d*m*k,vy=dy/d*m*k;if(!blocked(u.x+vx,u.y))u.x+=vx;if(!blocked(u.x,u.y+vy))u.y+=vy;u.mv=.15}
@@ -165,7 +165,7 @@ function hurt(e,d,s,x,y){if(e.dead)return;const L=(e.s?S.at:S.th).a;d*=1-.14*L;e
  if(e.s===0){if(e.k==='b'||e.ty==='rec'){if(!S.al||S.t-S.al.t>9)ev('alarm',e.x,e.y,e);S.al={x:e.x,y:e.y,t:S.t}}}else if(e.k==='b'||e.ty==='dro')S.ai.al={x:e.x,y:e.y,t:S.t};
  if(e.ty==='rec'||e.ty==='dro')e.fl=3.5;
  S.bt=Math.min(1,S.bt+.035);
- if(e.hp<=0){e.dead=1;ev('boom',e.x,e.y,e);if(e.s){S.st.kills++;if(e.ty==='colm'){S.st.hives++;ev('hive',e.x,e.y)}if(e.ty==='obe'){S.ai.maq=S.t+170*DIFF[S.diff].wave;ev('obeDown',e.x,e.y)}}else{S.st.lost++;if(e.ty==='dat'||e.ty==='base')ev('lostB',e.x,e.y,e)}}}
+ if(e.hp<=0){e.dead=1;ev('boom',e.x,e.y,e);if(e.s){S.st.kills++;if(e.ty==='colm'){S.st.hives++;S.ai.le-=75;ev('hive',e.x,e.y)}if(e.ty==='obe'){S.ai.maq=S.t+170*DIFF[S.diff].wave;ev('obeDown',e.x,e.y)}}else{S.st.lost++;if(e.ty==='dat'||e.ty==='base')ev('lostB',e.x,e.y,e)}}}
 function fire(e,D,g){const s=e.s,L=(s?S.at:S.th).w;let miss=0;if(s===0&&itf[cellOf(g.x,g.y)]>.4&&R()<.35)miss=1;
  e.cd=D.cd*(.92+R()*.16);const a=e.ta,o=e.k==='b'?.5:e.r;
  S.shots.push({x:e.x+Math.cos(a)*o,y:e.y+Math.sin(a)*o-(e.k==='b'?.5:0),g:g.id,tx:g.x+(miss?(R()-.5)*3:0),ty:g.y+(miss?(R()-.5)*3:0),m:miss,d:D.dmg*(1+.2*L)*(e.bo>0?1.5:1)*(e.k==='b'?1+LVU.dmg*(e.lv-1):1),s,k:D.sh,spl:D.spl||0,sp:D.sh==='laser'?22:D.sh==='obus'||D.sh==='espora'?9:13});
@@ -191,9 +191,29 @@ function army(u,dt){const D=UT[u.ty],s=u.s,il=(s?S.at:S.th).ai,o=u.w?{o:'atk',x:
  if(u.rv){const r=S.rel.find(r=>r.id===u.rv);if(!r)u.rv=0;else{if(hyp(r.x-u.x,r.y-u.y)>1.5)steer(u,r.x,r.y,dt);return}}
  if(g){if(gd>D.rng*.92){steer(u,g.x,g.y,dt);return}
   if(il>=3&&D.rng>4.5&&gd<D.rng*.5&&g.k==='u'){const a=Math.atan2(u.y-g.y,u.x-g.x),x=u.x+Math.cos(a)*2,y=u.y+Math.sin(a)*2;if(!blocked(x,y))steer(u,x,y,dt)}return}
- let k=u.id*2.4,q=Math.sqrt(u.id%19)*.78,x=o.x+Math.cos(k)*q,y=o.y+Math.sin(k)*q;
+ let k=u.id*2.4,q=Math.sqrt(u.id%19)*.78,x=o.x+Math.cos(k)*q,y=o.y+Math.sin(k)*q;if(o.f&&u.fx){x=u.fx;y=u.fy}
  if(il>=3&&o.o==='atk'&&u.id%3){const key=Math.round(o.x)*100+Math.round(o.y),d=hyp(o.x-u.x,o.y-u.y);if(u.fk!==key&&d>9){const a=Math.atan2(o.y-u.y,o.x-u.x)+(u.id%2?1:-1)*1.45,fx=clamp(o.x+Math.cos(a)*7,2,W-3),fy=clamp(o.y+Math.sin(a)*7,2,H-3);if(hyp(fx-u.x,fy-u.y)<4)u.fk=key;else{x=fx;y=fy}}}
- if(hyp(x-u.x,y-u.y)>.7)steer(u,x,y,dt)}
+ if(hyp(x-u.x,y-u.y)>.7)steer(u,x,y,dt,pace(u,o,dt))}
+
+/* --- Táctica: th.tl y at.tl dicen cuánto sabe cada bando. 1 marcha junta y defiende en arco, 2 en formación, 3 por los flancos --- */
+const tac=s=>(s?S.at:S.th).tl||0,squad=(s,i)=>S.e.filter(e=>e.k==='u'&&e.s===s&&e.sq===i&&!e.dead&&!e.rt&&!e.rv&&!e.w&&UT[e.ty].dmg);
+/* Casillas que cada uno va por delante de la artillería */
+const LEAD={tit:3,lin:1.5,col:0,beh:2,ras:3,ace:0},lead=(u,s)=>tac(s)>1?LEAD[u.ty]:0;
+/* mc es el camino que le queda al grueso del grupo, ms la velocidad del más lento y mk la casilla de destino. Los rezagados no cuentan */
+function march(list,s){for(let i=0;i<list.length;i++){const o=list[i],us=tac(s)?squad(s,i):[],go=us.length>2&&(o.o==='atk'||(o.o==='auto'&&o.go&&!o.em)||(o.o==='def'&&!s&&infl[cellOf(o.x,o.y)]<25));
+  if(!go){delete o.mc;continue}if(o.mc===undefined)for(const u of us)u.hw=0;o.mk=cellOf(...freeNear(o.x,o.y));const f=flow(o.mk),q=us.map(u=>[f[cellOf(u.x,u.y)]+lead(u,s),UT[u.ty].sp]).sort((a,b)=>a[0]-b[0]),m=q[q.length>>1][0]+10,L=q.filter(a=>a[0]<=m);
+  o.mc=L[(L.length-1)*.7|0][0];o.ms=Math.min(...L.map(a=>a[1]))}}
+/* Quien se adelanta frena, pero no más de 12 segundos por orden */
+function pace(u,o,dt){if(o.mc===undefined||u.w)return 99;const p=flow(o.mk)[cellOf(u.x,u.y)],q=p+lead(u,u.s);if(p<4||q>=o.mc)return 99;if(q<o.mc-2.5&&(u.hw||0)<12){u.hw=(u.hw||0)+dt;return o.ms*.45}return o.ms}
+/* Defensa en arco, de cara al enemigo; desde el nivel 2, heridos y artillería detrás, y esta junto a una torreta si la hay */
+function form(list,s){const tl=tac(s);for(let i=0;i<list.length;i++){const o=list[i],us=tl?squad(s,i):[];if(us.length<3||o.o==='atk'||o.o==='ret'||(o.o==='auto'&&o.go)){o.f=0;continue}
+  const e=near(o.x,o.y,e=>e.s!==s&&!e.dead&&e.k==='u'&&UT[e.ty].dmg&&hyp(e.x-o.x,e.y-o.y)<16)||near(o.x,o.y,e=>e.s!==s&&!e.dead&&e.k==='b');if(!e){o.f=0;continue}
+  const g=Math.atan2(e.y-o.y,e.x-o.x);if(o.a===undefined||Math.abs(Math.atan2(Math.sin(g-o.a),Math.cos(g-o.a)))>.5)o.a=g;
+  const back=u=>tl>1?(u.ty==='col'||u.ty==='beh'?2:u.hp<u.mh*.55?1:0):0,t=tl>1&&near(o.x,o.y,b=>b.k==='b'&&b.s===s&&b.pr>=1&&(b.ty==='tor'||b.ty==='esp')&&hyp(b.x-o.x,b.y-o.y)<8),A=t?us.filter(u=>back(u)===2):[],F=us.filter(u=>!A.includes(u)).sort((a,b)=>back(a)-back(b)||a.id-b.id);
+  const Q=[];for(const G of[F.filter(u=>back(u)<2),F.filter(u=>back(u)>1)])for(let k=0;k<G.length;k+=6)Q.push(G.slice(k,k+6));
+  const r0=Math.max(5.4,2+1.7*(Q.length-1)),c=Math.cos(o.a),d=Math.sin(o.a),put_=(u,x,y)=>{[u.fx,u.fy]=freeNear(clamp(x,1,W-2),clamp(y,1,H-2))};o.R=r0;
+  Q.forEach((G,w)=>G.forEach((u,j)=>{const r=r0-w*1.7,a=o.a+(j-(G.length-1)/2)*1.6/r;put_(u,o.x-c*(r0-2.2)+Math.cos(a)*r,o.y-d*(r0-2.2)+Math.sin(a)*r)}));
+  A.forEach((u,j)=>{const k=(j-(A.length-1)/2)*1.6;put_(u,t.x-c*2-d*k,t.y-d*2+c*k)});o.f=1}}
 
 /* --- Recolectores --- */
 const okNode=(n,s)=>s?infl[cellOf(n.x,n.y)]<45:infl[cellOf(n.x,n.y)]>-28;
@@ -257,7 +277,7 @@ function stasis(x,y){if(S.fst>0)S.fst--;else{if(S.scd>0||S.res[0]<120)return fal
 function squads(list,s){for(let i=0;i<list.length;i++){const o=list[i],us=S.e.filter(e=>e.k==='u'&&e.s===s&&e.sq===i&&UT[e.ty].dmg);if(!us.length)continue;let cx=0,cy=0;for(const u of us){cx+=u.x;cy+=u.y}cx/=us.length;cy/=us.length;
   const foe=e=>e.k==='b'&&e.s!==s&&!e.dead;
   if(o.o==='atk'){if(!S.e.some(e=>e.s!==s&&!e.dead&&hyp(e.x-o.x,e.y-o.y)<4)&&us.some(u=>hyp(u.x-o.x,u.y-o.y)<4)){const n=near(o.x,o.y,foe);if(n&&(s||hyp(n.x-o.x,n.y-o.y)<15)){o.x=n.x;o.y=n.y}else{o.o='def'}}}
-  if(o.o==='auto'){const al=s?S.ai.al:S.al;if(al&&S.t-al.t<9){o.x=al.x;o.y=al.y;continue}
+  if(o.o==='auto'){const al=s?S.ai.al:S.al;if(al&&S.t-al.t<9){o.x=al.x;o.y=al.y;o.em=1;continue}o.em=0;
    if(us.length<(o.go?4:Math.min(16,8+S.t/60))){o.go=0;const h=home(s,cx,cy);if(h){o.x=h.x+(W/2>h.x?4:-4);o.y=h.y}continue}
    const ob=S.e.find(e=>e.ty==='obe'&&e.ch>.25),m=S.met.find(m=>hyp(m.x-cx,m.y-cy)<20),n=ob||m||near(cx,cy,foe);if(n){o.go=1;o.x=n.x;o.y=n.y}}}}
 
@@ -266,7 +286,9 @@ function spot(x,y,a,b,r){for(let i=0;i<40;i++){const g=R()*TAU,d=a+R()*(b-a),p=x
 function hive(dt){const D=DIFF[S.diff],A=S.ai,t=S.t,hs=S.e.filter(e=>e.ty==='colm'),ok=hs.filter(h=>h.pr>=1);if(!ok.length)return;
  S.res[1]+=(D.trick+t/900)*dt;const buy=(ty,h,a,b)=>{if(S.res[1]<BT[ty].cost)return null;const p=spot(h.x,h.y,a,b,BT[ty].r);if(!p)return null;S.res[1]-=BT[ty].cost;const e=mkB(ty,p[0],p[1]);ev('grow',p[0],p[1],e);return e};
  const us=S.e.filter(e=>e.s===1&&e.k==='u'&&e.ty!=='dro'),nd=count('dro')+ok.reduce((a,h)=>a+h.q.length,0),nf=count('foso'),ns=count('esp'),hr=ok[R()*ok.length|0];
- S.at.w=Math.min(3,t/(270*D.tech)|0);S.at.a=Math.min(3,t/(330*D.tech)|0);S.at.ai=Math.min(3,1+(t/(210*D.tech)|0));
+ S.at.w=Math.min(3,t/(270*D.tech)|0);S.at.a=Math.min(3,t/(330*D.tech)|0);A.le++;
+ /* Aprenden con el tiempo; perder una colmena los retrasa, pero no olvidan */
+ {const l=A.le/D.tech,k=l>=420?3:l>=315?2:l>=210?1:0;if(k>S.at.tl){S.at.tl=k;ev('learn',hr.x,hr.y,k)}S.at.ai=S.at.tl>2?3:S.at.tl?2:1}
  if(nd<Math.min(14,ok.length*4)&&S.res[1]>=45)train('dro',1);
  if(nf<Math.min(ok.length,3)&&t>25)buy('foso',hr,3.2,5.5);
  const obe=S.e.find(e=>e.ty==='obe');
@@ -278,7 +300,7 @@ function hive(dt){const D=DIFF[S.diff],A=S.ai,t=S.t,hs=S.e.filter(e=>e.ty==='col
   for(const h of ok)if(h.lv<3&&t>200*h.lv*D.tech&&S.res[1]>200*h.lv+80){S.res[1]-=200*h.lv;h.lv++;h.mh=1500*(1+.35*(h.lv-1));h.hp+=300;ev('grow',h.x,h.y,h);break}
   if(nf&&us.length<D.cap){const r=R(),ty=t>330*D.tech&&r<.2?'beh':t>95&&r<.6?'ace':'ras';if(S.res[1]>=UT[ty].cost+(save?200:0))train(ty,1)}}
  const G=S.asq,al=A.al&&t-A.al.t<8?A.al:null;
- if(al){G[0]={o:'def',x:al.x,y:al.y}}else if((t|0)%12===0){const h=obe&&R()<.7?obe:hr,m=near(h.x,h.y,e=>e.k==='b'&&e.s===0);const a=m?Math.atan2(m.y-h.y,m.x-h.x):0;const[x,y]=freeNear(h.x+Math.cos(a)*4,h.y+Math.sin(a)*4);G[0]={o:'def',x,y}}
+ if(al)Object.assign(G[0],{o:'def',x:al.x,y:al.y});else if((t|0)%12===0){const h=obe&&R()<.7?obe:hr,m=near(h.x,h.y,e=>e.k==='b'&&e.s===0);const a=m?Math.atan2(m.y-h.y,m.x-h.x):0;const[x,y]=freeNear(h.x+Math.cos(a)*4,h.y+Math.sin(a)*4);Object.assign(G[0],{o:'def',x,y})}
  const need=4+A.wn*2.1,g=us.filter(u=>u.sq===0);
  if(t>A.wave&&g.length>=need){const n=Math.ceil(g.length*(A.wn?0.72:.8));g.sort(()=>R()-.5).slice(0,n).forEach(u=>{u.sq=1;u.fk=0});const l=g[0],b=near(l.x,l.y,e=>e.s===0&&e.k==='b'&&(R()<.7||e.ty==='dat'));if(b){G[1]={o:'atk',x:b.x,y:b.y};A.wn++;A.wave=t+(62+R()*30)*D.wave;ev('wave',b.x,b.y,n)}}
  else if(t>A.wave+70*D.wave)A.wave=t-1,A.wn=Math.max(0,A.wn-.5);
@@ -302,8 +324,8 @@ function step(){const dt=DT;if(S.over)return;S.t+=dt;S.st.played+=dt;
  S.mt-=dt;if(S.mt<=0){S.mt=65+R()*45;for(let i=0;i<60;i++){const x=(6+R()*(W-12)|0)+.5,y=(6+R()*(H-12)|0)+.5;if(blocked(x,y)||S.e.some(e=>e.k==='b'&&hyp(e.x-x,e.y-y)<9))continue;const q=R(),k=q<.48?'norm':q<.66?'gran':q<.84?'lluv':'oro';S.met.push({x,y,t:13,m:13,k});if(k==='lluv')for(let j=1;j<4;j++){const a=R()*TAU,d=4+R()*3,[p,o]=freeNear(clamp(x+Math.cos(a)*d,2,W-3),clamp(y+Math.sin(a)*d,2,H-3));S.met.push({x:p,y:o,t:13+j*.7,m:13+j*.7,k:'mini',sent:1})}ev('metWarn',x,y,k);break}}
  for(const m of S.met){m.t-=dt;if(m.t<=0){for(const e of S.e)if(!e.dead){const d=hyp(e.x-m.x,e.y-m.y);if(d<2.3)hurt(e,70,2)}const a=S.n.length,K=m.k||'norm';if(!relAt(m.x,m.y,2)&&(K==='oro'||(K!=='lluv'&&R()<(K==='mini'?.3:.6))))mkRel(m.x,m.y,relPick(K==='oro'?true:undefined));cluster(m.x,m.y,K==='gran'?14:K==='oro'?5:K==='norm'?8:4,K==='gran'?130:100,K==='gran'?200:160,K==='gran'?2.8:2);for(let i=a;i<S.n.length;i++)S.n[i].rich=1;ev('meteor',m.x,m.y,K)}}S.met=S.met.filter(m=>m.t>0);
  if(S.e.some(e=>e.dead)){for(const e of S.e)if(e.dead)ID.delete(e.id);S.e=S.e.filter(e=>!e.dead)}
- S.ft+=dt;if(S.ft>=.5){spread(S.ft);S.ft=0}
- S.ai.ts+=dt;if(S.ai.ts>=1){S.ai.ts=0;runIA(1);squads(S.sq,0);squads(S.asq,1);hive(1);
+ S.ft+=dt;if(S.ft>=.5){spread(S.ft);S.ft=0;march(S.sq,0);march(S.asq,1)}
+ S.ai.ts+=dt;if(S.ai.ts>=1){S.ai.ts=0;runIA(1);hive(1);squads(S.sq,0);squads(S.asq,1);form(S.sq,0);form(S.asq,1);
   if(!count('colm'))end('victoria');else if(!count('base'))end('derrota')}
 }
 

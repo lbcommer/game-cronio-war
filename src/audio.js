@@ -81,6 +81,7 @@ function sfx(k,x,y,e){const c=AU.c;if(!c||!AU.on||c.state!=='running')return;con
  case'train':[0,3,7,12].forEach((n,i)=>Z({t:i*.07,w:'triangle',f:mf(69+n),d:.35,g:.11,r:1}));break;
  case'stasis':Z({f:2400,e:180,d:1.3,g:.2,r:1});Z({f:2412,e:90,d:1.6,g:.16,r:1});N({ft:'highpass',c:3000,d:.9,g:.12,r:1});break;
  case'iaOff':[0,1,2,3].forEach(i=>Z({t:i*.16,w:'sawtooth',f:520-i*110,e:300-i*60,d:.3,g:.14,c:1800,r:1}));break;
+ case'learn':[45,51,57].forEach((n,i)=>Z({t:i*.16,w:'sawtooth',f:mf(n),e:mf(n+2),d:.7,g:.1,c:1100,fm:[9,20],r:1}));break;
  case'pulse':Z({w:'sawtooth',f:60,e:240,d:1.2,g:.2,fm:[9,30],c:900,r:1});break;
  case'alarm':[0,.18].forEach(q=>Z({t:q,w:'square',f:740,e:560,d:.15,g:.08,c:2400,r:1}));break;
  case'wave':{const z=clamp(((e||4)-3)/13,0,1);AU.wT=t+2.1+z*.8;roar(c,R,t,z,1.9);const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=1100;f.connect(rs);roar(c,[f],t+1.75+z*.7,1-z*.6,1.5);break}

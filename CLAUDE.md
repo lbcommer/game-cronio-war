@@ -33,6 +33,7 @@ node tests/partidas.js   # 12 partidas automáticas sin gráficos, cerca de 1 mi
 - Las posiciones van en casillas (mapa de `W`×`H`); los gráficos multiplican por `T`.
 - `infl` es el territorio por casilla: negativo es contaminación alienígena y positivo es humano. `itf` es la interferencia.
 - Dentro de la simulación usa `R()`, el azar con semilla que se guarda en `S.rng`, no `Math.random`.
+- La táctica depende del nivel de IA de cada bando (`tac(s)`): `march` y `pace` mantienen junto al grupo y `form` reparte los puestos de defensa. Escriben en la orden del escuadrón (`S.sq`, `S.asq`) lo que `plan` dibuja en `ui.js`.
 - La simulación avisa al resto con `ev(nombre, x, y, dato)`. `ui.js` recibe los eventos en `onEv` y los reparte a `VFX` (efectos), `sfx` (sonido) y los avisos en pantalla.
 
 ### Guardado

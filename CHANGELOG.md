@@ -2,6 +2,12 @@
 
 La primera versión de esta lista es la que se ve en la portada del juego: `build.py` la lee de aquí.
 
+## 1.2.0 (2026-12-24)
+
+- La táctica de tu ejército depende del nivel de tu IA. Con nivel 1 marcha junto y defiende en arco; con nivel 2 lleva los Titanes delante y deja detrás a Colosos y heridos.
+- Al dar una orden se ve el plan en el mapa: la ruta, los flancos o el arco de defensa.
+- Los alienígenas aprenden las mismas tácticas con el tiempo, y el juego lo avisa. Destruir colmenas los retrasa.
+
 ## 1.1.1 (2026-12-24)
 
 - En el móvil, tocar fuera del menú de construir, vehículos o IA siempre lo cierra. Si el toque es en el mapa, no da ninguna orden.
