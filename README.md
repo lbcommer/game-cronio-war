@@ -27,6 +27,9 @@ Una colmena alienígena ha aterrizado y está devorando el planeta. Recoge croni
 | Iniciativa, replegar | Q, E | Botones |
 | Bomba EMP | F | Botón |
 | Abrir un meteorito | Clic y «Enviar un vehículo» | Tocar y «Enviar un vehículo» |
+| Construir, fabricar | 1 a 5, 6 a 9 | Pestañas |
+| Entrenar la IA | T | Pestaña IA |
+| Cancelar un pedido | Clic derecho en el vehículo | |
 | Pausa, sonido | Espacio, M | Botones superiores |
 
 ## Desarrollo

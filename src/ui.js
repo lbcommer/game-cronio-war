@@ -32,27 +32,41 @@ function icon(w,h,f){const q=6,c=mk(w*q,h*q),x=c.getContext('2d');x.scale(q,q);f
 const spIcon=(...l)=>icon(80,90,x=>{for(const[n,dx,dy,a]of l){x.save();x.translate(40+(dx||0),50+(dy||0));if(a)x.rotate(a);SP[n].f(x);x.restore()}});
 function icons(){ICO.rec=spIcon(['rec0'],['tank',-.4,0]);for(const k of['lin','tit','col'])ICO[k]=spIcon([k+'0'],[k+'_t']);ICO.base=spIcon(['base1']);ICO.fab=spIcon(['fab1']);ICO.tor=spIcon(['tor1'],['tit_t',0,-5,-.5]);ICO.ant=spIcon(['ant']);ICO.dat=spIcon(['dat'],['orb',0,-27]);ICO.x=spIcon(['n12']);
  const cp=(s,h)=>{const c=mk(Math.round(s.width*h/s.height),h),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(s,0,0,c.width,h);return c};$('hm').append(cp(ICO.base,84));{const s=cp(ICO.x,84),i=$('ico');i.width=s.width;i.height=84;i.getContext('2d').drawImage(s,0,0)}
+ ICO.auto=icon(26,26,c=>{el(c,13,13,9,9,null,'#8fd4ff',2);el(c,13,13,3.4,3.4,'#eaf6ff');for(let i=0;i<4;i++){const a=i*TAU/4;ln(c,[13+Math.cos(a)*7,13+Math.sin(a)*7,13+Math.cos(a)*12,13+Math.sin(a)*12],'#8fd4ff',2)}});
+ ICO.ret=icon(26,26,c=>{poly(c,[13,3,23,12,20,12,20,22,6,22,6,12,3,12],lg(c,3,3,23,22,'#cfe4f6','#7f9cb8'));rr(c,10.6,14.6,4.8,7.4,1,'#152033')});
+ ICO.emp=icon(24,26,c=>{poly(c,[14,1.5,4,14.6,10.8,14.6,9,24.5,20,10.4,13,10.4],lg(c,4,2,18,24,'#ffffff','#7df6ff','#1fa9d6'),'#0a3a52',.6)});
  ICO.ia=ICO.ai=icon(24,24,c=>{for(const i of[8,12,16]){ln(c,[i,2,i,22],'#ffc04a',1.3);ln(c,[2,i,22,i],'#ffc04a',1.3)}rr(c,4.5,4.5,15,15,3,lg(c,4,4,20,20,'#5d7694','#22314a'));rr(c,8,8,8,8,2,lg(c,8,8,16,16,'#d9ffff','#1db0c8'))});}
 
 const TABS={con:'Construir',uni:'Vehículos',ia:'IA'},TI={con:'fab',uni:'tit',ia:'ai'},LIST={con:['base','fab','tor','ant','dat'],uni:['rec','lin','tit','col']};
 function tabs(){$('tabs').innerHTML=Object.entries(TABS).map(([k,n])=>`<button id="t-${k}" aria-pressed="${G.tab===k&&!(PH.matches&&G.shut)}"><span>${n}</span></button>`).join('');for(const k in TABS){const b=$('t-'+k);b.onclick=()=>{sfx('ui');openTab(k,PH.matches&&!G.shut&&G.tab===k)};if(PH.matches){const s=ICO[TI[k]],i=mk(s.width,s.height);i.getContext('2d').drawImage(s,0,0);b.prepend(i)}}}
 function openTab(k,shut){G.tab=k;G.shut=!!shut;app.classList.toggle('shut',G.shut);if(!shut&&PH.matches){G.sel=G.rl=0;panel()}tip();tabs();cards()}
-function relayout(){if(S&&!G.demo)openTab(G.tab,PH.matches&&G.shut)}
+function relayout(){const h=PH.matches?$('dock'):$('body2');if($('army').parentNode!==h)h.append($('army'));if(S&&!G.demo)openTab(G.tab,PH.matches&&G.shut)}
 function pads(){const t=$('top').offsetHeight,d=$('dock').offsetHeight;PAD.t=t;PAD.b=d;app.style.setProperty('--tp',t+'px');const k=stage.getBoundingClientRect().bottom-$('body2').getBoundingClientRect().top;if(!PH.matches)PAD.b=k;app.style.setProperty('--dk',d+'px');app.style.setProperty('--bk',k+'px')}
-const BAR=['base','fab','tor','ant','dat','|','rec','lin','tit','col','|','ia'],shown=()=>PH.matches?LIST[G.tab]:BAR;
-function cards(){const L=shown(),box=$('cards');box.innerHTML='';G.isig='';if(!L){iaCard();return}for(const k of L){if(k==='|'){box.insertAdjacentHTML('beforeend','<i class="sep"></i>');continue}const D=BT[k]||UT[k]||{n:'IA'},b=document.createElement('button');b.className='card';b.id='c-'+k;const i=mk(ICO[k].width,ICO[k].height);i.getContext('2d').drawImage(ICO[k],0,0);b.append(i);b.insertAdjacentHTML('beforeend',`<b>${k==='dat'?(innerWidth<800?'IA':'Datacenter'):D.n}</b><span class="c"></span>`);
-  b.onclick=()=>card(k);b.onpointerenter=e=>{if(e.pointerType==='mouse')tip(k)};b.onpointerleave=e=>{if(e.pointerType==='mouse')tip()};box.append(b)}hud(true)}
+const shown=()=>PH.matches?LIST[G.tab]:[...LIST.con,...LIST.uni],KEYS={base:'1',fab:'2',tor:'3',ant:'4',dat:'5',rec:'6',lin:'7',tit:'8',col:'9',ia:'T',auto:'Q',ret:'E',emp:'F'};
+const pic=k=>{const i=mk(ICO[k].width,ICO[k].height);i.getContext('2d').drawImage(ICO[k],0,0);return i};
+function hov(b,k,f){b.onclick=f;b.onpointerenter=e=>{if(e.pointerType==='mouse')tip(k,b)};b.onpointerleave=e=>{if(e.pointerType==='mouse')tip()}}
+/* Un hueco: imagen, precio y, en escritorio, su tecla. El nombre completo va en la ayuda */
+function slot(k){const D=BT[k]||UT[k],b=document.createElement('button');b.className='card';b.id='c-'+k;b.append(pic(k));b.setAttribute('aria-label',`${D.n}, ${D.cost} de cronio`);b.insertAdjacentHTML('beforeend',`${PH.matches?`<b>${k==='dat'?'IA':D.n}</b>`:`<kbd>${KEYS[k]}</kbd>`}<span class="c"></span><i class="pg"></i>`);hov(b,k,()=>card(k));b.oncontextmenu=e=>{e.preventDefault();if(UT[k]&&untrain(k)){sfx('ui');hud(true)}};return b}
+function cards(){const box=$('cards');box.innerHTML='';G.isig='';if(PH.matches){const L=shown();if(!L)iaCard();else for(const k of L)box.append(slot(k));hud(true);return}
+ const grp=(t,...x)=>{const g=document.createElement('section'),d=document.createElement('div');g.innerHTML=`<h3>${t}</h3>`;d.append(...x);g.append(d);box.append(g)};
+ const a=document.createElement('button');a.id='c-ia';a.className='aib';a.innerHTML=`<span class="ring"><b></b></span><span class="c"></span><kbd>${KEYS.ia}</kbd>`;hov(a,'ia',()=>card('ia'));
+ grp('Construir',...LIST.con.map(slot));grp('IA',a);grp('Fabricar',...LIST.uni.map(slot));hud(true)}
+/* Por qué no se puede todavía */
+function why(k){const D=BT[k]||UT[k];if(!D)return'';if(UT[k]&&k!=='rec'){if(!S.e.some(b=>b.ty==='fab'&&b.pr>=1))return count('fab')?'La fábrica está en obras':'Primero necesitas una fábrica';if(D.lv&&!S.e.some(b=>b.ty==='base'&&b.lv>=D.lv))return'Necesitas una base de nivel 2'}if(k==='dat'&&count('dat')>=3)return'Ya tienes el máximo, tres';return''}
 const iaFx=L=>{const p=v=>Math.round(v)+'\u00a0%';return`Ataque +${p(15*L)}, blindaje ${p(10.5*L)}, extracción +${p(20*L)}, fábricas +${p(12*L)}.`};
-const iaTip=()=>!dats()?'Tu IA está apagada. Construye un datacenter para encenderla.':iaCost()===null?'Tu IA es AGI, el nivel máximo. '+iaFx(4):S.tr>0?`Entrenando ${IA[S.ia+1].n}. Más datacenters entrenan más rápido.`:`Entrenar a nivel ${S.ia+1}, ${IA[S.ia+1].n}. ${iaFx(S.ia+1)}`;
-function tip(k){G.tip=k;app.classList.toggle('tipon',!!k);const D=k&&(BT[k]||UT[k]);txt($('tip'),k==='ia'?iaTip():D?D.d:defTip())}
-const defTip=()=>'Toca o haz clic en el mapa y tu ejército va hacia allí. Si hay enemigos, atacan.';
+const HELP={auto:['Iniciativa','Tus tropas deciden solas qué defender y qué atacar.'],ret:['Replegar','Vuelven a la base más cercana y se reparan.'],emp:['Bomba EMP','Congela todo en una zona durante 11 segundos, también la mente colmena.']};
+function help(k){const D=BT[k]||UT[k];if(D){const w=why(k),f=D.cost-S.res[0];return[D.n,D.d,w||(f>0?`Te faltan ${Math.ceil(f)} de cronio`:''),D.cost]}
+ if(k==='ia'){const c=iaCost();return!dats()?['IA apagada',count('dat')?'El datacenter está en obras.':'Construye un datacenter para encenderla. Lo mejora todo a la vez.','','']:c===null?['AGI, nivel máximo',iaFx(4),'','']:S.tr>0?[`Entrenando: ${IA[S.ia+1].n}`,'Con más datacenters se entrena más rápido.','','']:[`Entrenar: ${IA[S.ia+1].n}`,iaFx(S.ia+1),S.res[0]<c?`Te faltan ${Math.ceil(c-S.res[0])} de cronio`:'',c||'gratis']}
+ const h=HELP[k];return[h[0],h[1],k==='emp'&&S.scd>0&&!S.fst?`Se recarga en ${Math.ceil(S.scd)} s`:'',k==='emp'?(S.fst>0?'gratis':120):'']}
+function tip(k,el){G.tip=k;app.classList.toggle('tipon',!!k);const t=$('tip');if(!k)return;const h=help(k),sig=h.join('|');if(sig!==G.tsig||t.dataset.k!==k){G.tsig=sig;t.dataset.k=k;t.innerHTML=`<span class="th"><b></b>${PH.matches?'':`<kbd>${KEYS[k]}</kbd>`}<span class="tc"></span></span><span class="td"></span><span class="tw"></span>`;const q=c=>t.querySelector(c);txt(q('b'),h[0]);txt(q('.tc'),h[3]);txt(q('.td'),h[1]);txt(q('.tw'),h[2])}
+ if(el){const r=el.getBoundingClientRect();t.style.setProperty('--x',clamp(r.left+r.width/2,160,innerWidth-160)+'px')}}
 /* Pestaña IA: un nivel, un botón */
 function iaCard(){const L=iaLv(),c=iaCost(),n=dats(),b=count('dat'),sig=[L,S.ia,c,n,b,S.tr>0,c!==null&&S.res[0]>=c].join();if(sig!==G.isig){G.isig=sig;const p=v=>Math.round(v)+'\u00a0%';
  $('cards').innerHTML=`<div class="ia"><div><b>${L?`IA nivel ${L}: ${IA[L].n}`:S.ia?'IA apagada':'Aún no tienes IA'}</b><span class="pips">${[1,2,3,4].map(i=>`<i class="${i<=L?'on':''}"></i>`).join('')}</span><p>${L?`Ataque +${p(15*L)}, blindaje ${p(10.5*L)}, extracción +${p(20*L)}, fábricas +${p(12*L)}. ${L>=3?'Tus tropas flanquean y guardan la distancia.':'Tus tropas concentran el fuego y se retiran a reparar.'}`:'Un datacenter mejora a la vez el ataque, el blindaje, la extracción, las fábricas y la coordinación.'}</p></div><button id="iab"></button></div>`;
  const e=$('iab');if(!n){e.textContent=b?'Datacenter en obras':`Construir datacenter (${BT.dat.cost})`;e.disabled=!!b;e.onclick=()=>card('dat')}else if(c===null){e.textContent='Nivel máximo';e.disabled=true}else if(S.tr>0){e.disabled=true}else{e.textContent=`Entrenar: ${IA[S.ia+1].n} (${c||'gratis'})`;e.classList.toggle('no',S.res[0]<c);e.onclick=doTrain}}
  if(S.tr>0&&n)txt($('iab'),`Entrenando ${IA[S.ia+1].n}: ${Math.floor(S.tr*100)} %`)}
 function doTrain(){audioOn();const e=trainIA();if(e)no(e);hud(true)}
-function card(k){audioOn();tip(k);if(k==='ia'){if(dats()){const e=trainIA();if(e)no(e);hud(true)}else if(count('dat'))no('El datacenter está en obras');else card('dat');return}if(BT[k]){if(S.res[0]<BT[k].cost)return no('Te falta cronio');setMode({k:'build',ty:k});return}
+function card(k){audioOn();tip(k);if(k==='ia'){if(dats()){const e=trainIA();if(e)no(e);hud(true)}else if(count('dat'))no('El datacenter está en obras');else card('dat');return}const w=why(k);if(w)return G.tip===k?sfx('no'):no(w);if(BT[k]){if(S.res[0]<BT[k].cost)return G.tip===k?sfx('no'):no('Te falta cronio');setMode({k:'build',ty:k});return}
  if(UT[k]){const e=train(k);if(e)no(e);else sfx('ui');hud(true)}}
 function no(t){sfx('no');toast(t,'',null,null,2200)}
 function setMode(m){G.mode=m;G.sel=G.rl=0;stage.classList.toggle('aim',!!m);app.classList.toggle('aiming',!!m);const gh=m&&m.k==='build'&&G.touch;$('mk').hidden=!gh;if(gh){tip();ghost(m.ty)}else if(G.touch)G.hov=null;$('mode').hidden=!m;if(m)txt($('mt'),m.k==='build'?`Elige dónde poner: ${BT[m.ty].n}`:'Elige dónde lanzar la bomba EMP');panel()}
@@ -65,7 +79,7 @@ $('mk').onclick=()=>{const m=G.mode;if(!m||!G.hov||!place(m.ty,...G.hov))return;
 addEventListener('pointerdown',e=>{G.touch=e.pointerType==='touch'},true);
 $('hm').onclick=()=>{const b=home(0,cam.x/T,cam.y/T);if(b){goTo(b.x,b.y);sfx('ui')}};
 
-function armyUI(){$('army').innerHTML='<p id="arm"></p><button id="o-auto" title="Deciden ellos qué defender y qué atacar (Q)">Iniciativa</button><button id="o-ret" title="Vuelven a la base a reparar (E)">Replegar</button><button id="stz" title="Congela todo en una zona durante 11 segundos (F)">EMP <span></span></button>';$('stz').onclick=()=>aimStasis();for(const k of['auto','ret'])$('o-'+k).onclick=()=>order(k)}
+function armyUI(){$('army').innerHTML='<h3 id="arm"></h3>'+[['auto','Iniciativa'],['ret','Replegar'],['emp','EMP']].map(([k,n])=>`<button id="${k==='emp'?'stz':'o-'+k}"><b>${n}</b><span></span><kbd>${KEYS[k]}</kbd><i class="cd"></i></button>`).join('');for(const k of['auto','ret','emp']){const b=$(k==='emp'?'stz':'o-'+k);b.prepend(pic(k));hov(b,k,k==='emp'?()=>aimStasis():()=>order(k))}}
 const team=()=>S.e.filter(e=>e.k==='u'&&!e.s&&UT[e.ty].dmg);
 function order(k){audioOn();tip();sfx('ui');const o=S.sq[0];if(o.o===k)o.o='def';else{o.o=k;o.go=0}for(const u of team())u.rv=0;hud(true)}
 function aimStasis(){audioOn();if(S.fst>0)return setMode({k:'stasis'});if(S.scd>0)return no(`La EMP se recarga en ${Math.ceil(S.scd)} s`);if(S.res[0]<120)return no('La bomba EMP cuesta 120 de cronio');setMode({k:'stasis'})}
@@ -82,7 +96,6 @@ function panel(){const p=$('sel'),b=ID.get(G.sel);const rl=!G.mode&&G.rl&&S.rel.
  const row=p.querySelector('.row'),add=(t,f,dis,big)=>{const e=document.createElement('button');e.textContent=t;e.disabled=!!dis;e.onclick=f;if(big)e.className='big';row.append(e)};$('px').onclick=()=>{G.sel=G.rl=0;panel()};
  if(b.s){add('Atacar',()=>{command('atk',b.x,b.y);G.sel=G.rl=0;panel()});return}
  if(b.pr>=1&&c)add(`Subir a nivel ${b.lv+1} (${c})`,()=>{if(!levelUp(b))no('Te falta cronio');panel()},S.res[0]<c);
- if(b.pr>=1&&b.ty==='base')add('Recolector (50)',()=>card('rec'));if(b.pr>=1&&b.ty==='fab')for(const k of['lin','tit'])add(`${UT[k].n} (${UT[k].cost})`,()=>card(k));
  if(b.ty==='dat'&&b.pr>=1&&iaCost()!==null)add(S.tr>0?'Entrenando…':`Entrenar: ${IA[S.ia+1].n} (${iaCost()||'gratis'})`,()=>{doTrain();panel()},S.tr>0||S.res[0]<iaCost());
  if(b.ty!=='base'||count('base')>1){let sure=0;const v=Math.round(D.cost*.5);const e=document.createElement('button');e.textContent=`Desmontar (+${v})`;e.onclick=()=>{if(!sure){sure=1;e.textContent='¿Seguro? Toca otra vez';return}S.res[0]+=v;S.e=S.e.filter(o=>o!==b);ID.delete(b.id);puff(b.x,b.y,20,SMOKE,{v:40,t:.8,w:20});G.sel=G.rl=0;panel()};row.append(e)}}
 
@@ -105,10 +118,13 @@ function hud(force){if(G.demo&&!force)return;txt($('rn'),Math.floor(S.res[0]));G
  txt($('dh'),`${Math.round(S.dom[0])} %`);txt($('da'),`${Math.round(S.dom[1])} %`);$('bh').style.width=S.dom[0]+'%';$('ba').style.width=S.dom[1]+'%';
  const o=S.e.find(e=>e.ty==='obe'),L=iaLv();$('q0').classList.toggle('none',!S.ia);$('q1').classList.toggle('none',!o);txt($('mhv'),!S.ia?'—':!L?'apagada':S.tr>0?`${Math.floor(S.tr*100)} %`:IA[L].n);$('mh').style.width=(L?(L+(S.tr||0))*25:0)+'%';txt($('mav'),!o?'—':o.pr<1?'en obras':Math.floor(o.ch*100)+' %');$('ma').style.width=(o?o.ch*100:0)+'%';$('mav').style.color=o&&o.ch>.6?'var(--re)':'';
  txt($('clk'),mmss(S.t));
- for(const k of shown()||[]){const b=$('c-'+k);if(!b)continue;if(k==='ia'){const L=iaLv(),c=iaCost(),n=dats(),t=S.tr>0&&n;txt(b.querySelector('b'),L?`IA ${L}`:'IA');txt(b.querySelector('.c'),!n?'—':c===null?'AGI':t?Math.floor(S.tr*100)+' %':c||'gratis');b.classList.toggle('no',!!n&&!t&&c!==null&&S.res[0]<c);if(G.tip==='ia')txt($('tip'),iaTip());continue}const c=(BT[k]||UT[k]).cost;b.classList.toggle('no',S.res[0]<c);txt(b.querySelector('.c'),c);
-  if(UT[k]){let n=0;for(const e of S.e)if(e.q&&!e.s)for(const q of e.q)if(q===k)n++;let z=b.querySelector('.k');if(n){if(!z){z=document.createElement('span');z.className='k';b.append(z)}txt(z,n)}else if(z)z.remove()}}
- if(PH.matches&&G.tab==='ia')iaCard();const n=team().length;txt($('arm'),`${n} ${n===1?'vehículo':'vehículos'}, ${ON[S.sq[0].o]}`);if($('t-uni'))txt($('t-uni').querySelector('span'),`Vehículos ${n}`);for(const k of['auto','ret'])$('o-'+k).setAttribute('aria-pressed',S.sq[0].o===k);
- txt($('stz').querySelector('span'),S.fst>0?'gratis':S.scd>0?Math.ceil(S.scd)+' s':'120');ghostUI();if(!G.tip)txt($('tip'),defTip());panel();guide()}
+ for(const k of shown()||[]){const b=$('c-'+k);if(!b)continue;const c=(BT[k]||UT[k]).cost;b.classList.toggle('no',S.res[0]<c);b.classList.toggle('lock',!!why(k));txt(b.querySelector('.c'),c);
+  if(UT[k]){let n=0,p=0;for(const e of S.e)if(e.q&&!e.s){for(const q of e.q)if(q===k)n++;if(e.q[0]===k)p=Math.max(p,e.qt)}b.querySelector('.pg').style.transform=`scaleX(${p})`;let z=b.querySelector('.k');if(n){if(!z){z=document.createElement('span');z.className='k';b.append(z)}txt(z,n)}else if(z)z.remove()}}
+ if(PH.matches&&G.tab==='ia')iaCard();const n=team().length;txt($('arm'),`Tropas: ${n}`);
+ {const a=$('c-ia');if(a){const L=iaLv(),c=iaCost(),d=dats(),t=S.tr>0&&d;txt(a.querySelector('b'),L||'–');a.querySelector('.ring').style.setProperty('--p',(!L?0:c===null?100:t?S.tr*100:0)+'%');txt(a.querySelector('.c'),!d?(count('dat')?'En obras':'Apagada'):c===null?'AGI':t?Math.floor(S.tr*100)+' %':c||'Gratis');a.classList.toggle('go',!!d&&!t&&c!==null&&S.res[0]>=c);a.classList.toggle('no',!!d&&!t&&c!==null&&S.res[0]<c)}}
+ if(G.tip)tip(G.tip);{const g=G.guide&&!G.demo&&GUIDE[G.gi],id=g&&{uni:G.gi?'tit':'rec',con:['','fab','','','tor','','base'][G.gi],ia:'dat'}[g[3]];for(const b of document.querySelectorAll('.card'))b.classList.toggle('hint',b.id==='c-'+id)}
+ if($('t-uni'))txt($('t-uni').querySelector('span'),`Vehículos ${n}`);for(const k of['auto','ret'])$('o-'+k).setAttribute('aria-pressed',S.sq[0].o===k);
+ txt($('stz').querySelector('span'),S.fst>0?'gratis':S.scd>0?Math.ceil(S.scd)+' s':'120');$('stz').querySelector('.cd').style.setProperty('--p',(S.fst>0?0:S.scd/50*100)+'%');ghostUI();panel();guide()}
 const SVG0='<svg width="20" height="16"><path fill="#eaf2f8" d="M1 5h4l5-4v14l-5-4H1z"/><path fill="none" stroke="#eaf2f8" stroke-width="2" d="';
 const PI={s:SVG0+'M13 5q2 3 0 6M16 2q4 6 0 12"/></svg>',n:SVG0+'M13 5l6 6M19 5l-6 6"/></svg>',p:'<svg width="16" height="16"><path fill="#eaf2f8" d="M2 1h4v14H2zM10 1h4v14h-4z"/></svg>',r:'<svg width="16" height="16"><path fill="#eaf2f8" d="M3 1h3v2h3v2h3v2h2v2h-2v2H9v2H6v2H3z"/></svg>'};
 function setPause(v){G.pause=v;$('bp').innerHTML=v?PI.r:PI.p;$('bp').setAttribute('aria-pressed',v);$('bp').setAttribute('aria-label',v?'Reanudar':'Pausa')}
@@ -131,7 +147,7 @@ function tap(x,y){const m=G.mode;if(m){if(m.k==='build'&&G.touch){G.hov=[x,y];gh
 {const m=$('map');const go=e=>{const r=m.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(e.button===2){smart(x,y);m._o=1;return}if(m._o)return;cam.tx=null;cam.x=x*T;cam.y=y*T;limit()};m.onpointerdown=e=>{m._o=0;m.setPointerCapture(e.pointerId);go(e)};m.onpointermove=e=>{if(e.buttons&1)go(e)};m.oncontextmenu=e=>e.preventDefault()}
 const KEY=new Set();
 addEventListener('keydown',e=>{if(G.demo||e.ctrlKey||e.metaKey||e.altKey||/INPUT/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(/^arrow|^[wasd]$/.test(k)){KEY.add(k);e.preventDefault();return}if(e.repeat)return;
- if(k===' '){e.preventDefault();if(document.activeElement)document.activeElement.blur();setPause(!G.pause)}else if(k==='q')order('auto');else if(k==='e')order('ret');else if(k==='f')aimStasis();else if(k==='m')setSnd(!AU.on);else if(k==='escape'){setMode(null);G.sel=G.rl=0;panel()}else if(k==='+')setZoom(cam.z*1.25);else if(k==='-')setZoom(cam.z/1.25)});
+ if(k===' '){e.preventDefault();if(document.activeElement)document.activeElement.blur();setPause(!G.pause)}else if(k>='1'&&k<='9'||k==='t'){const c=Object.keys(KEYS).find(c=>KEYS[c].toLowerCase()===k);if(c)card(c),tip()}else if(k==='q')order('auto');else if(k==='e')order('ret');else if(k==='f')aimStasis();else if(k==='m')setSnd(!AU.on);else if(k==='escape'){setMode(null);G.sel=G.rl=0;panel()}else if(k==='+')setZoom(cam.z*1.25);else if(k==='-')setZoom(cam.z/1.25)});
 addEventListener('keyup',e=>KEY.delete(e.key.toLowerCase()));addEventListener('blur',()=>KEY.clear());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!G.demo&&!S.over)setPause(true);AU.c&&AU.c.suspend();session(false)}else wake()});
 
