@@ -81,6 +81,8 @@ function sfx(k,x,y,e){const c=AU.c;if(!c||!AU.on||c.state!=='running')return;con
  case'train':[0,3,7,12].forEach((n,i)=>Z({t:i*.07,w:'triangle',f:mf(69+n),d:.35,g:.11,r:1}));break;
  case'stasis':Z({f:2400,e:180,d:1.3,g:.2,r:1});Z({f:2412,e:90,d:1.6,g:.16,r:1});N({ft:'highpass',c:3000,d:.9,g:.12,r:1});break;
  case'iaOff':[0,1,2,3].forEach(i=>Z({t:i*.16,w:'sawtooth',f:520-i*110,e:300-i*60,d:.3,g:.14,c:1800,r:1}));break;
+ case'iaLow':[0,1].forEach(i=>Z({t:i*.16,w:'sawtooth',f:420-i*110,e:260-i*60,d:.3,g:.12,c:1800,r:1}));break;
+ case'iaUp':[0,7].forEach((n,i)=>Z({t:i*.1,f:mf(72+n),d:.7,g:.09,r:1}));break;
  case'learn':[45,51,57].forEach((n,i)=>Z({t:i*.16,w:'sawtooth',f:mf(n),e:mf(n+2),d:.7,g:.1,c:1100,fm:[9,20],r:1}));break;
  case'pulse':Z({w:'sawtooth',f:60,e:240,d:1.2,g:.2,fm:[9,30],c:900,r:1});break;
  case'alarm':[0,.18].forEach(q=>Z({t:q,w:'square',f:740,e:560,d:.15,g:.08,c:2400,r:1}));break;

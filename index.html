@@ -233,13 +233,14 @@ html,body,#app,#app *{touch-action:pan-x pan-y}html,body{overscroll-behavior:non
    <div class="seg" id="df" role="group" aria-label="Dificultad"></div>
    <p id="bm2" hidden></p><div class="acts"><button class="big" id="go">Empezar partida</button><button id="ct" hidden>Continuar la guardada</button></div>
    <p id="rot"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><rect x="2" y="7" width="26" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M24 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9 3.5q6-3 12 0m0 0-.6-3m.6 3-3 .5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>En horizontal verás más mapa</p>
-   <small id="ver">v1.3.0</small><details><summary>Cómo se juega</summary><ul>
+   <small id="ver">v1.4.0</small><details><summary>Cómo se juega</summary><ul>
     <li>Los recolectores trabajan solos. Tú decides qué construir, qué fabricar y a dónde va tu ejército: toca el mapa y van.</li>
     <li>Tú eliges a dónde va el ejército y tu IA decide cómo: con nivel 1 marcha junto y defiende en arco, con nivel 2 lleva los Titanes delante y los Colosos detrás, con nivel 3 ataca por dos flancos a la vez y guarda una reserva, y con nivel 4 busca el lado débil, sale al paso de las oleadas y se retira si va a perder. Con Auto, también elige a dónde ir. Los alienígenas también aprenden con el tiempo, y más despacio si pierden colmenas.</li>
     <li>La mancha morada es contaminación: ahí no puedes recoger ni construir. Se retira al destruir colmenas o al poner antenas y bases cerca.</li>
-    <li>Con interferencia ves mal, aparecen enemigos falsos y tus disparos fallan más. Las antenas limpian la señal.</li>
+    <li>Solo puedes construir dentro de tu red, cerca de tus edificios terminados. Las antenas llegan más lejos: ponlas en cadena para fundar bases lejanas.</li>
+    <li>Con interferencia ves mal, aparecen enemigos falsos y tus disparos fallan más. Las antenas y las bases limpian la señal.</li>
     <li>Hay meteoritos antiguos enterrados con sorpresas dentro, buenas y malas. Tócalos para mandar un vehículo libre a abrirlos y vuelve a tocarlos para cancelarlo. Los dorados guardan algo valioso. Los alienígenas también los buscan.</li>
-    <li>El datacenter enciende tu IA. Cada nivel mejora a la vez el ataque, el blindaje, la extracción, las fábricas y la táctica. Si pierdes todos tus datacenters, se apaga.</li>
+    <li>El datacenter enciende tu IA. Cada nivel mejora a la vez el ataque, el blindaje, la extracción, las fábricas y la táctica. Un datacenter la sostiene hasta el nivel 2, dos hasta Experta y tres hasta AGI. Si pierdes uno, la IA puede bajar de nivel hasta que lo repongas; sin ninguno, se apaga.</li>
     <li>La bomba EMP congela todo en una zona durante 11 segundos, también la mente colmena.</li>
     <li>Móvil: arrastra para moverte, pellizca para acercar y toca dos veces el suelo para volver a la vista normal. La velocidad y el sonido están en la pausa. Ordenador: arrastra o WASD, rueda para acercar, Q auto, E replegar, F bomba EMP, 1 a 9 construir y fabricar, T entrenar la IA, espacio pausa. Clic derecho en un vehículo de la consola cancela el último pedido.</li>
     <li>Las flechas del borde avisan de lo que pasa fuera de tu vista: roja, te atacan; morada, viene un ataque; dorada, cae un meteorito. Tócalas para ir allí.</li>
@@ -272,21 +273,24 @@ const BT={
  base:{s:0,n:'Base',hp:1000,cost:350,bt:24,r:1.5,dmg:12,cd:.8,rng:6,sh:'laser',em:9,es:3.6,d:'Centro de recogida. Fabrica recolectores, repara y limpia el terreno.'},
  fab:{s:0,n:'Fábrica',hp:480,cost:140,bt:11,r:1.15,em:4,es:2.2,d:'Construye vehículos con inteligencia artificial.'},
  tor:{s:0,n:'Torreta',hp:340,cost:75,bt:6,r:.65,dmg:15,cd:.65,rng:6.6,sh:'laser',em:3.4,es:2.4,d:'Defensa fija. También sirve para sujetar terreno.'},
- ant:{s:0,n:'Antena',hp:200,cost:80,bt:6,r:.6,em:6,es:3,d:'Limpia la interferencia y la contaminación a su alrededor.'},
- dat:{s:0,n:'Datacenter IA',hp:800,cost:180,bt:14,r:1.4,em:5,es:2.4,d:'Enciende tu IA. Cada nivel mejora todo a la vez: ataque, blindaje, extracción, fábricas y táctica.'},
+ ant:{s:0,n:'Antena',hp:200,cost:80,bt:6,r:.6,em:6,es:3,red:15,d:'Extiende tu red para construir más lejos. Limpia la interferencia, que desvía tus disparos.'},
+ dat:{s:0,n:'Datacenter IA',hp:800,cost:130,bt:14,r:1.4,em:5,es:2.4,d:'Enciende tu IA, que lo mejora todo a la vez. Con dos llega a Experta y con tres, a AGI.'},
  colm:{s:1,n:'Colmena',hp:1500,cost:260,bt:22,r:1.55,dmg:13,cd:.9,rng:6,sh:'pulso',es:2.4},
  foso:{s:1,n:'Foso de cría',hp:420,cost:110,bt:10,r:1.1,em:4,es:1.6},
  esp:{s:1,n:'Espina',hp:300,cost:75,bt:7,r:.6,dmg:14,cd:.8,rng:6.2,sh:'acido',em:4,es:1.6},
  obe:{s:1,n:'Mente colmena',hp:1100,cost:300,bt:18,r:1.35,em:6,es:2}
 };
-/* Una sola IA que lo mejora todo. Vive en los datacenters: sin ninguno en pie, se apaga */
-const IA=[{n:'Apagada'},{n:'Asistente',c:0,t:1},{n:'Autónoma',c:220,t:32},{n:'Experta',c:380,t:46},{n:'AGI',c:600,t:62}];
+/* Una sola IA que lo mejora todo. Vive en los datacenters: uno sostiene el nivel 2, dos el 3 y tres el 4; sin ninguno se apaga */
+const IA=[{n:'Apagada'},{n:'Asistente',c:0,t:1},{n:'Autónoma',c:220,t:32},{n:'Experta',c:300,t:46},{n:'AGI',c:460,t:62}];
 const dats=()=>S.e.filter(e=>e.ty==='dat'&&e.pr>=1&&!e.dead).length;
-const iaLv=()=>dats()?S.ia:0;
+const iaMax=()=>{const n=dats();return n?Math.min(4,n+1):0},iaLv=()=>Math.min(S.ia,iaMax());
+/* Datacenters que hacen falta para recuperar el nivel o entrenar el siguiente; 0 si no falta ninguno */
+const iaNd=()=>{const l=iaMax();return!l?1:S.ia>l?S.ia-1:S.ia<4&&S.ia===l?S.ia:0};
 function applyIA(){const L=iaLv();S.th={w:.75*L,a:.75*L,x:.8*L,s:.75*L,p:1+.12*L,ai:L>=3?3:L>=1?2:1,tl:L}}
 const iaCost=()=>S.ia<4?(S.fia>0?0:IA[S.ia+1].c):null;
-function trainIA(){const c=iaCost();if(c===null)return'Tu IA ya es AGI';if(!dats())return'Necesitas un datacenter';if(S.tr>0)return'Ya se está entrenando';if(S.res[0]<c)return'Te falta cronio';if(S.fia>0)S.fia--;else S.res[0]-=c;S.tr=.001;ev('train',0,0);return''}
-function runIA(dt){const n=dats();if(n&&!S.ia){S.ia=1;applyIA();ev('ia',0,0,1)}if(n&&S.tr>0){S.tr+=dt/IA[S.ia+1].t*(.6+.4*n);if(S.tr>=1){S.tr=0;S.ia++;applyIA();ev('ia',0,0,S.ia)}}if(S.on!==!!n){if(S.on&&!n&&S.ia)ev('iaOff',0,0);S.on=!!n;applyIA()}}
+function trainIA(){const c=iaCost();if(c===null)return'Tu IA ya es AGI';if(!dats())return'Necesitas un datacenter';if(iaNd())return`Necesitas ${iaNd()} datacenters en pie`;if(S.tr>0)return'Ya se está entrenando';if(S.res[0]<c)return'Te falta cronio';if(S.fia>0)S.fia--;else S.res[0]-=c;S.tr=.001;ev('train',0,0);return''}
+function runIA(dt){const n=dats();if(n&&!S.ia){S.ia=S.on=1;applyIA();ev('ia',0,0,1)}if(S.tr>0&&S.ia<iaMax()){S.tr+=dt/IA[S.ia+1].t*(.6+.4*n);if(S.tr>=1){S.tr=0;S.on=++S.ia;applyIA();ev('ia',0,0,S.ia)}}
+ const l=iaLv(),o=S.on===true?S.ia:S.on||0;if(S.on!==l){S.on=l;applyIA();if(l!==o)ev(!l?'iaOff':l<o?'iaLow':'iaUp',0,0,l)}}
 const DIFF={
  facil:{n:'Fácil',inc:.5,trick:.1,wave:1.8,maq:600,charge:400,tech:1.8,exp:210,pts:.7,hives:3,cap:20},
  normal:{n:'Normal',inc:.7,trick:.25,wave:1.4,maq:480,charge:300,tech:1.2,exp:165,pts:1,hives:4,cap:30},
@@ -364,7 +368,7 @@ function cluster(cx,cy,n,lo,hi,rad=2.2){let k=0;for(let t=0;t<60&&k<n;t++){const
 
 function newGame(diff='normal',seed=(Math.random()*1e9)|0){
  MAP=genMap(seed);flows.clear();infl.fill(0);itf.fill(0);ID=new Map();
- S={v:2,seed,diff,rng:seed^0x5bd1,t:0,nid:1,res:[320,150],ia:0,tr:0,fia:0,on:false,th:{},at:{w:0,a:0,ai:1,tl:0,s:0,x:0},e:[],n:[],shots:[],
+ S={v:2,seed,diff,rng:seed^0x5bd1,t:0,nid:1,res:[320,150],ia:0,tr:0,fia:0,on:0,th:{},at:{w:0,a:0,ai:1,tl:0,s:0,x:0},e:[],n:[],shots:[],
   met:[],rel:[],mt:55,stz:[],pul:[],scd:0,sq:[{o:'def',x:MAP.A.x+(MAP.A.x<W/2?3.4:-3.4),y:MAP.A.y}],
   asq:[{o:'def',x:MAP.B.x,y:MAP.B.y},{o:'def',x:MAP.B.x,y:MAP.B.y},{o:'def',x:MAP.B.x,y:MAP.B.y}],
   ai:{wave:130*DIFF[diff].wave,wn:0,exp:DIFF[diff].exp,pul:120,maq:DIFF[diff].maq,le:0,al:null,ts:0,sent:0},al:null,ft:0,bt:0,
@@ -541,8 +545,10 @@ function stamp(b,r,f){for(let y=Math.max(0,b.y-r|0);y<=Math.min(H-1,b.y+r);y++)f
 function siteOk(x,y,r){for(let j=-r;j<=r;j+=.5)for(let i=-r;i<=r;i+=.5)if(hyp(i,j)<=r&&blocked(x+i,y+j))return'Hay roca en medio';
  for(const b of S.e)if(b.k==='b'&&!b.dead&&hyp(b.x-x,b.y-y)<b.r+r+.35)return'Muy pegado a otro edificio';
  for(const n of S.n)if(hyp(n.x-x,n.y-y)<r+.45)return'Hay cristales de cronio';if(relAt(x,y,r+.9))return'Hay un meteorito enterrado';return''}
+/* La red: se construye cerca de un edificio terminado, y las antenas llegan más lejos */
+const redR=b=>b.k==='b'&&!b.s&&!b.dead&&b.pr>=1?BT[b.ty].red||10:0;
 function canPlace(ty,x,y){const D=BT[ty];const e=siteOk(x,y,D.r);if(e)return e;if(infl[cellOf(x,y)]<-20)return'Terreno contaminado';
- if(!S.e.some(e=>e.s===0&&hyp(e.x-x,e.y-y)<(e.k==='b'?10:5.5)))return'Demasiado lejos de tus edificios y vehículos';
+ if(!S.e.some(e=>hyp(e.x-x,e.y-y)<redR(e)))return S.e.some(e=>e.k==='b'&&!e.s&&e.pr<1&&hyp(e.x-x,e.y-y)<(BT[e.ty].red||10))?'Espera a que terminen las obras cercanas':'Fuera de tu red: acércate con una antena';
  if(ty==='dat'&&count('dat')>=3)return'Tres datacenters son el máximo';if(S.res[0]<D.cost)return'Te falta cronio';return''}
 function place(ty,x,y){if(canPlace(ty,x,y))return null;S.res[0]-=BT[ty].cost;const b=mkB(ty,x,y);ev('place',x,y,b);return b}
 function train(ty,s=0){const D=UT[ty],src=ty==='rec'?'base':ty==='dro'?'colm':s?'foso':'fab';if(S.res[s]<D.cost)return'Te falta cronio';
@@ -613,15 +619,16 @@ function step(){const dt=DT;if(S.over)return;S.t+=dt;S.st.played+=dt;
 }
 
 /* Piloto automático: mueve la escena de portada */
-function pilot(){const c=S.res[0],h=home(0,MAP.A.x,MAP.A.y);if(!h)return;const nb=count('base'),put=(ty,a,b,o=h)=>{if(c<BT[ty].cost)return;for(let i=0;i<25;i++){const g=Math.random()*TAU,d=a+Math.random()*(b-a);if(place(ty,o.x+Math.cos(g)*d,o.y+Math.sin(g)*d))return}};
+function pilot(){const c=S.res[0],h=home(0,MAP.A.x,MAP.A.y);if(!h)return;const nb=count('base'),put=(ty,a,b,o=h)=>{if(c<BT[ty].cost)return;for(let i=0;i<25;i++){const g=Math.random()*TAU,d=a+Math.random()*(b-a);if(place(ty,o.x+Math.cos(g)*d,o.y+Math.sin(g)*d))return 1}};
  if(count('rec')+S.e.reduce((a,e)=>a+(e.ty==='base'?e.q.length:0),0)<Math.min(12,nb*6))return void train('rec');
  if(!count('fab'))return put('fab',3.5,6);
  if(count('tor')<2+S.t/150)put('tor',3,7);
  if(count('ant')<1+S.t/200)put('ant',4,8);
  if(count('fab')<2&&S.t>200)put('fab',3.5,7);
- if(S.t>75&&!count('dat')){if(c<190)return;put('dat',4,8)}
- if(S.ia&&dats()&&S.tr<=0&&iaCost()!==null&&S.t>120*S.ia){if(c<iaCost())return;trainIA()}
- if(S.t>110*nb&&nb<4&&!(S.al&&S.t-S.al.t<12)&&count('tor')>1){if(c<355)return;const n=S.n.filter(n=>infl[cellOf(n.x,n.y)]>-10&&!S.e.some(b=>b.ty==='base'&&hyp(n.x-b.x,n.y-b.y)<9)).sort((a,b)=>hyp(a.x-h.x,a.y-h.y)-hyp(b.x-h.x,b.y-h.y))[0];if(n)put('base',1.5,5,n)}
+ if(S.t>75&&count('dat')<clamp(S.ia,1,3)){if(c<BT.dat.cost+10)return;put('dat',4,8)}
+ if(S.ia&&!iaNd()&&S.tr<=0&&iaCost()!==null&&S.t>120*S.ia){if(c<iaCost())return;trainIA()}
+ if(S.t>110*nb&&nb<4&&!(S.al&&S.t-S.al.t<12)&&count('tor')>1){const n=S.n.filter(n=>infl[cellOf(n.x,n.y)]>-10&&!S.e.some(b=>b.ty==='base'&&hyp(n.x-b.x,n.y-b.y)<9)).sort((a,b)=>hyp(a.x-h.x,a.y-h.y)-hyp(b.x-h.x,b.y-h.y))[0];
+  if(n){const far=b=>hyp(b.x-n.x,b.y-n.y)-redR(b),b=S.e.filter(redR).sort((a,b)=>far(a)-far(b))[0],near=far(b)<2;if(near&&c<355)return;if(!(near&&put('base',1.5,5,n))&&!S.e.some(e=>e.ty==='ant'&&e.pr<1)){const g=Math.atan2(n.y-b.y,n.x-b.x),d=redR(b)-2.5;put('ant',0,2.4,{x:b.x+Math.cos(g)*d,y:b.y+Math.sin(g)*d})}}}
  if(S.t>150&&h.lv<2&&c>300)levelUp(h);
 
  if(S.t>45&&Math.random()<.12){const r=S.rel.map(r=>[hyp(r.x-h.x,r.y-h.y),r]).sort((a,b)=>a[0]-b[0])[0];if(r&&r[0]<34&&!S.e.some(e=>!e.s&&e.rv))scout(r[1],0)}
@@ -1004,6 +1011,8 @@ function sfx(k,x,y,e){const c=AU.c;if(!c||!AU.on||c.state!=='running')return;con
  case'train':[0,3,7,12].forEach((n,i)=>Z({t:i*.07,w:'triangle',f:mf(69+n),d:.35,g:.11,r:1}));break;
  case'stasis':Z({f:2400,e:180,d:1.3,g:.2,r:1});Z({f:2412,e:90,d:1.6,g:.16,r:1});N({ft:'highpass',c:3000,d:.9,g:.12,r:1});break;
  case'iaOff':[0,1,2,3].forEach(i=>Z({t:i*.16,w:'sawtooth',f:520-i*110,e:300-i*60,d:.3,g:.14,c:1800,r:1}));break;
+ case'iaLow':[0,1].forEach(i=>Z({t:i*.16,w:'sawtooth',f:420-i*110,e:260-i*60,d:.3,g:.12,c:1800,r:1}));break;
+ case'iaUp':[0,7].forEach((n,i)=>Z({t:i*.1,f:mf(72+n),d:.7,g:.09,r:1}));break;
  case'learn':[45,51,57].forEach((n,i)=>Z({t:i*.16,w:'sawtooth',f:mf(n),e:mf(n+2),d:.7,g:.1,c:1100,fm:[9,20],r:1}));break;
  case'pulse':Z({w:'sawtooth',f:60,e:240,d:1.2,g:.2,fm:[9,30],c:900,r:1});break;
  case'alarm':[0,.18].forEach(q=>Z({t:q,w:'square',f:740,e:560,d:.15,g:.08,c:2400,r:1}));break;
@@ -1042,7 +1051,9 @@ onEv=(k,x,y,o)=>{if(G.quiet)return;if(VFX[k])VFX[k](x,y,o);if(G.demo)return;sfx(
  case'fall':if(!o)toast('Tu IA retira al ejército: iba a perder. Repite la orden si quieres insistir.','bad',x,y,8000);else if(itf[cellOf(x,y)]<.5)toast('Los alienígenas se retiran','good',x,y);break;
  case'learn':toast(['','Los alienígenas han aprendido a marchar juntos','Los alienígenas han aprendido a atacar en formación','Los alienígenas han aprendido a rodearte por los flancos','Los alienígenas han aprendido a buscar tu lado débil y a retirarse a tiempo'][o],'alien',null,null,8000);break;
  case'lostB':if(o.ty==='base')G.at=[x,y];toast(o.ty==='dat'?'Has perdido un datacenter':'Has perdido una base','bad',x,y);break;
- case'ia':toast(o===1?'Tu IA está en marcha. Todo rinde más y tus tropas se coordinan.':o>3?'¡AGI alcanzada! Tu civilización funciona al máximo.':`Tu IA sube a nivel ${o}: ${IA[o].n}. ${TAC[o]}`,o>3?'gold':'good',null,null,8000);cards();break;
+ case'ia':toast(o===1?'Tu IA está en marcha. Todo rinde más y tus tropas se coordinan.':o>3?'¡AGI alcanzada! Tu civilización funciona al máximo.':`Tu IA sube a nivel ${o}: ${IA[o].n}. ${TAC[o]}${iaNd()?' Para el siguiente, construye otro datacenter.':''}`,o>3?'gold':'good',null,null,8000);cards();break;
+ case'iaLow':toast(`Tu IA baja a nivel ${o}: ${IA[o].n}. Con ${iaNd()} datacenters recupera el nivel ${S.ia}.`,'bad',null,null,9000);cards();break;
+ case'iaUp':toast(`Tu IA vuelve al nivel ${o}: ${IA[o].n}`,'good');cards();break;
  case'iaOff':toast('Sin datacenters, tu IA se ha apagado. Construye otro para recuperarla.','bad',null,null,9000);cards();break;
  case'pulse':if(itf[cellOf(x,y)]<.5)toast('Pulso alienígena: su zona se acelera','alien',x,y);break;
  case'lvl':say(x,y-o.r,`Nivel ${o.lv}: +${o.mh-lvHp(o.ty,o.lv-1)} de resistencia`,'#ffd36b');if(o.ty==='base'&&o.lv===2&&S.e.filter(e=>e.ty==='base'&&e.lv>1).length<2)toast('Ya puedes fabricar el Coloso en tus fábricas','good');break;
@@ -1092,24 +1103,24 @@ const TAC=['','Tus tropas marchan juntas y defienden en arco.','Titanes delante;
 const iaFx=L=>{const p=v=>Math.round(v)+'\u00a0%';return`Ataque +${p(15*L)}, blindaje ${p(10.5*L)}, extracción +${p(20*L)}, fábricas +${p(12*L)}. ${TAC[L]}`};
 const HELP={auto:['Auto','Tus tropas deciden solas qué defender y qué atacar.'],ret:['Replegar','Vuelven a la base más cercana y se reparan.'],emp:['Bomba EMP','Congela todo en una zona durante 11 segundos, también la mente colmena.']};
 function help(k){const D=BT[k]||UT[k];if(D){const w=why(k),f=D.cost-S.res[0];return[D.n,D.d,w||(f>0?`Te faltan ${Math.ceil(f)} de cronio`:''),D.cost]}
- if(k==='ia'){const c=iaCost();return!dats()?['IA apagada',count('dat')?'El datacenter está en obras.':'Construye un datacenter para encenderla. Lo mejora todo a la vez.','','']:c===null?['AGI, nivel máximo',iaFx(4),'','']:S.tr>0?[`Entrenando: ${IA[S.ia+1].n}`,'Con más datacenters se entrena más rápido.','','']:[`Entrenar: ${IA[S.ia+1].n}`,iaFx(S.ia+1),S.res[0]<c?`Te faltan ${Math.ceil(c-S.res[0])} de cronio`:'',c||'gratis']}
+ if(k==='ia'){const c=iaCost();return!dats()?['IA apagada',count('dat')?'El datacenter está en obras.':'Construye un datacenter para encenderla. Lo mejora todo a la vez.','','']:iaNd()?[`${S.ia>iaLv()?'Recuperar':'Siguiente'}: ${IA[iaNd()+1].n}`,iaFx(iaNd()+1),`Necesitas ${iaNd()} datacenters${count('dat')>dats()?'. Hay uno en obras':''}`,BT.dat.cost]:c===null?['AGI, nivel máximo',iaFx(4),'','']:S.tr>0?[`Entrenando: ${IA[S.ia+1].n}`,'Con más datacenters se entrena más rápido.','','']:[`Entrenar: ${IA[S.ia+1].n}`,iaFx(S.ia+1),S.res[0]<c?`Te faltan ${Math.ceil(c-S.res[0])} de cronio`:'',c||'gratis']}
  const h=HELP[k];return[h[0],h[1],k==='emp'&&S.scd>0&&!S.fst?`Se recarga en ${Math.ceil(S.scd)} s`:'',k==='emp'?(S.fst>0?'gratis':120):'']}
 function tip(k,el){G.tip=k;app.classList.toggle('tipon',!!k);const t=$('tip');if(!k)return;const h=help(k),sig=h.join('|');if(sig!==G.tsig||t.dataset.k!==k){G.tsig=sig;t.dataset.k=k;t.innerHTML=`<span class="th"><b></b>${PH.matches?'':`<kbd>${KEYS[k]}</kbd>`}<span class="tc"></span></span><span class="td"></span><span class="tw"></span>`;const q=c=>t.querySelector(c);txt(q('b'),h[0]);txt(q('.tc'),h[3]);txt(q('.td'),h[1]);txt(q('.tw'),h[2])}
  if(el){const r=el.getBoundingClientRect();t.style.setProperty('--x',clamp(r.left+r.width/2,160,innerWidth-160)+'px')}}
 /* Pestaña IA: un nivel, un botón */
-function iaCard(){const L=iaLv(),c=iaCost(),n=dats(),b=count('dat'),sig=[L,S.ia,c,n,b,S.tr>0,c!==null&&S.res[0]>=c].join();if(sig!==G.isig){G.isig=sig;const p=v=>Math.round(v)+'\u00a0%';
+function iaCard(){const L=iaLv(),c=iaCost(),n=dats(),b=count('dat'),nd=iaNd(),sig=[L,S.ia,c,n,b,S.tr>0,c!==null&&S.res[0]>=c,S.res[0]>=BT.dat.cost].join();if(sig!==G.isig){G.isig=sig;const p=v=>Math.round(v)+'\u00a0%';
  $('cards').innerHTML=`<div class="ia"><div><b>${L?`IA nivel ${L}: ${IA[L].n}`:S.ia?'IA apagada':'Aún no tienes IA'}</b><span class="pips">${[1,2,3,4].map(i=>`<i class="${i<=L?'on':''}"></i>`).join('')}</span><p>${L?`Ataque +${p(15*L)}, blindaje ${p(10.5*L)}, extracción +${p(20*L)}, fábricas +${p(12*L)}. ${TAC[L]}`:'Un datacenter mejora ataque, blindaje, extracción, fábricas y táctica a la vez.'}</p></div><button id="iab"></button></div>`;
- const e=$('iab');if(!n){e.textContent=b?'Datacenter en obras':`Construir datacenter (${BT.dat.cost})`;e.disabled=!!b;e.onclick=()=>card('dat')}else if(c===null){e.textContent='Nivel máximo';e.disabled=true}else if(S.tr>0){e.disabled=true}else{e.textContent=`Entrenar: ${IA[S.ia+1].n} (${c||'gratis'})`;e.classList.toggle('no',S.res[0]<c);e.onclick=doTrain}}
- if(S.tr>0&&n)txt($('iab'),`Entrenando ${IA[S.ia+1].n}: ${Math.floor(S.tr*100)} %`)}
+ const e=$('iab');if(!n){e.textContent=b?'Datacenter en obras':`Construir datacenter (${BT.dat.cost})`;e.disabled=!!b;e.onclick=()=>card('dat')}else if(nd){e.textContent=b>n?'Datacenter en obras':`${nd-n>1?`Faltan ${nd-n} datacenters`:'Otro datacenter'} para ${IA[nd+1].n} (${BT.dat.cost})`;e.disabled=b>n;e.classList.toggle('no',S.res[0]<BT.dat.cost);e.onclick=()=>card('dat')}else if(c===null){e.textContent='Nivel máximo';e.disabled=true}else if(S.tr>0){e.disabled=true}else{e.textContent=`Entrenar: ${IA[S.ia+1].n} (${c||'gratis'})`;e.classList.toggle('no',S.res[0]<c);e.onclick=doTrain}}
+ if(S.tr>0&&!nd)txt($('iab'),`Entrenando ${IA[S.ia+1].n}: ${Math.floor(S.tr*100)} %`)}
 function doTrain(){audioOn();const e=trainIA();if(e)no(e);hud(true)}
-function card(k){audioOn();tip(k);if(k==='ia'){if(dats()){const e=trainIA();if(e)no(e);hud(true)}else if(count('dat'))no('El datacenter está en obras');else card('dat');return}const w=why(k);if(w)return G.tip===k?sfx('no'):no(w);if(BT[k]){if(S.res[0]<BT[k].cost)return G.tip===k?sfx('no'):no('Te falta cronio');setMode({k:'build',ty:k});return}
+function card(k){audioOn();tip(k);if(k==='ia'){if(!iaNd()){const e=trainIA();if(e)no(e);hud(true)}else if(count('dat')>dats())no('El datacenter está en obras');else card('dat');return}const w=why(k);if(w)return G.tip===k?sfx('no'):no(w);if(BT[k]){if(S.res[0]<BT[k].cost)return G.tip===k?sfx('no'):no('Te falta cronio');setMode({k:'build',ty:k});return}
  if(UT[k]){const e=train(k);if(e)no(e);else sfx('ui');hud(true)}}
 function no(t){sfx('no');toast(t,'',null,null,2200)}
 function setMode(m){G.mode=m;G.sel=0;stage.classList.toggle('aim',!!m);app.classList.toggle('aiming',!!m);const gh=m&&m.k==='build'&&G.touch;$('mk').hidden=!gh;if(gh){tip();ghost(m.ty)}else if(G.touch)G.hov=null;$('mode').hidden=!m;if(m)txt($('mt'),m.k==='build'?`Elige dónde poner: ${BT[m.ty].n}`:'Elige dónde lanzar la bomba EMP');panel()}
 $('mx').onclick=()=>setMode(null);
 /* En táctil el edificio aparece ya colocado: se arrastra o se toca otro sitio, y se confirma */
 function ghost(ty){const c=[cam.x/T,cam.y/T],find=(o,R)=>{for(let r=0;r<=R;r+=.7)for(let i=0,n=Math.max(1,r*6|0);i<n;i++){const a=i/n*TAU,x=o[0]+Math.cos(a)*r,y=o[1]+Math.sin(a)*r;if(!canPlace(ty,x,y))return[x,y]}return null};
- let p=find(c,6);if(!p){const h=near(c[0],c[1],e=>!e.s&&e.k==='b');if(h)p=find([h.x,h.y],11)}G.hov=p||c;if(p&&hyp(p[0]-c[0],p[1]-c[1])>5)goTo(p[0],p[1]);ghostUI()}
+ let p=find(c,20);if(!p){const h=near(c[0],c[1],redR);if(h)p=find([h.x,h.y],redR(h))}G.hov=p||c;if(p&&hyp(p[0]-c[0],p[1]-c[1])>5)goTo(p[0],p[1]);ghostUI()}
 function ghostUI(){const m=G.mode;if(!m||m.k!=='build'||$('mk').hidden||!G.hov)return;const e=canPlace(m.ty,...G.hov);txt($('mt'),e||`${BT[m.ty].n}: arrastra o toca otro sitio`);$('mk').disabled=!!e}
 $('mk').onclick=()=>{const m=G.mode;if(!m||!G.hov||!place(m.ty,...G.hov))return;if(m.ty==='tor'&&S.res[0]>=BT.tor.cost)ghost('tor');else{setMode(null);if(PH.matches)openTab(G.tab,true)}hud(true)};
 addEventListener('pointerdown',e=>{G.touch=e.pointerType==='touch'},true);
@@ -1147,12 +1158,12 @@ function lvFx(b){const l=b.lv,D=BT[b.ty],p=l=>Math.round(100*(1+LVU.sp*(l-1)))+'
  if(D.dmg)f.push(['Daño',d(l),d(l+1)]);if(b.ty!=='tor')f.push(['Fabricación',p(l),p(l+1)]);if(b.ty==='base')f.push(['Territorio',emR(b),emR(b)+1]);return f}
 /* Panel del edificio elegido */
 function panel(){const p=$('sel'),b=ID.get(G.sel);app.classList.toggle('hassel',!!(b&&!b.dead&&!G.mode&&b.k==='b'));if(!b||b.dead||G.mode||b.k!=='b'){p.hidden=true;G.psig='';return}const D=BT[b.ty],c=!b.s&&lvCost(b),hid=b.s&&itf[cellOf(b.x,b.y)]>.45;
- const sig=[b.id,b.lv,hid,b.pr>=1,b.ch===1,b.ty==='dat'&&[S.ia,S.tr>0,S.res[0]>=iaCost()],Math.round((b.ch||0)*50),(b.q||[]).join(),c&&S.res[0]>=c].join('|'),hp=()=>`${Math.ceil(b.hp)} de ${b.mh}`;if(sig===G.psig&&!p.hidden){if($('php'))txt($('php'),hp());return}G.psig=sig;p.hidden=false;
- const q=(b.q||[]).map(u=>UT[u].n);p.innerHTML=`<header><h2>${D.n}${b.lv>1||c?` nivel ${b.lv}`:''}</h2><button id="px" aria-label="Cerrar">Cerrar</button></header><p>${hid?'Señal distorsionada: no se puede leer su estado.':b.pr<1?'En construcción.':`Resistencia <span id="php">${hp()}</span>.${!b.s&&b.lv>2?' Nivel máximo.':''}`}${b.ch!=null&&b.pr>=1&&!hid?` Carga ${Math.floor(b.ch*100)} %.`:''}${!b.s&&q.length?` En cola: ${q.join(', ')}.`:''}${b.ty==='dat'&&b.pr>=1?` IA nivel ${iaLv()}: ${IA[iaLv()].n}. Más datacenters entrenan más rápido.`:''}</p>${b.pr>=1&&c?`<ul class="fx" aria-label="Al subir a nivel ${b.lv+1}">${lvFx(b).map(([n,x,y])=>`<li>${n} <s>${x}</s> → <b>${y}</b></li>`).join('')}${b.ty==='base'&&b.lv<2?'<li><b>Desbloquea el Coloso</b></li>':''}</ul>`:''}<div class="row"></div>`;
+ const sig=[b.id,b.lv,hid,b.pr>=1,b.ch===1,b.ty==='dat'&&[S.ia,iaLv(),iaNd(),S.tr>0,S.res[0]>=iaCost()],Math.round((b.ch||0)*50),(b.q||[]).join(),c&&S.res[0]>=c].join('|'),hp=()=>`${Math.ceil(b.hp)} de ${b.mh}`;if(sig===G.psig&&!p.hidden){if($('php'))txt($('php'),hp());return}G.psig=sig;p.hidden=false;
+ const q=(b.q||[]).map(u=>UT[u].n);p.innerHTML=`<header><h2>${D.n}${b.lv>1||c?` nivel ${b.lv}`:''}</h2><button id="px" aria-label="Cerrar">Cerrar</button></header><p>${hid?'Señal distorsionada: no se puede leer su estado.':b.pr<1?'En construcción.':`Resistencia <span id="php">${hp()}</span>.${!b.s&&b.lv>2?' Nivel máximo.':''}`}${b.ch!=null&&b.pr>=1&&!hid?` Carga ${Math.floor(b.ch*100)} %.`:''}${!b.s&&q.length?` En cola: ${q.join(', ')}.`:''}${b.ty==='dat'&&b.pr>=1?` IA nivel ${iaLv()}: ${IA[iaLv()].n}.${iaNd()?` Con ${iaNd()} datacenters ${S.ia>iaLv()?'recupera':'puede llegar a'} ${IA[iaNd()+1].n}.`:''}`:''}${b.ty==='ant'&&b.pr>=1?' El círculo grande es hasta donde puedes construir. En el pequeño, la interferencia no desvía tus disparos.':''}</p>${b.pr>=1&&c?`<ul class="fx" aria-label="Al subir a nivel ${b.lv+1}">${lvFx(b).map(([n,x,y])=>`<li>${n} <s>${x}</s> → <b>${y}</b></li>`).join('')}${b.ty==='base'&&b.lv<2?'<li><b>Desbloquea el Coloso</b></li>':''}</ul>`:''}<div class="row"></div>`;
  const row=p.querySelector('.row'),add=(t,f,dis,big)=>{const e=document.createElement('button');e.textContent=t;e.disabled=!!dis;e.onclick=f;if(big)e.className='big';row.append(e)};$('px').onclick=()=>{G.sel=0;panel()};
  if(b.s){add('Atacar',()=>{command('atk',b.x,b.y);G.sel=0;panel()});return}
  if(b.pr>=1&&c)add(`Subir a nivel ${b.lv+1} (${c})`,()=>{if(!levelUp(b))no('Te falta cronio');panel()},S.res[0]<c);
- if(b.ty==='dat'&&b.pr>=1&&iaCost()!==null)add(S.tr>0?'Entrenando…':`Entrenar: ${IA[S.ia+1].n} (${iaCost()||'gratis'})`,()=>{doTrain();panel()},S.tr>0||S.res[0]<iaCost());
+ if(b.ty==='dat'&&b.pr>=1&&iaCost()!==null&&!iaNd())add(S.tr>0?'Entrenando…':`Entrenar: ${IA[S.ia+1].n} (${iaCost()||'gratis'})`,()=>{doTrain();panel()},S.tr>0||S.res[0]<iaCost());
  if(b.ty!=='base'||count('base')>1){let sure=0;const v=Math.round(D.cost*.5);const e=document.createElement('button');e.textContent=`Desmontar (+${v})`;e.onclick=()=>{if(!sure){sure=1;e.textContent='¿Seguro? Toca otra vez';return}S.res[0]+=v;S.e=S.e.filter(o=>o!==b);ID.delete(b.id);puff(b.x,b.y,20,SMOKE,{v:40,t:.8,w:20});G.sel=0;panel()};row.append(e)}}
 
 /* Guía */
@@ -1163,7 +1174,7 @@ const GUIDE=[
  ['Abre un meteorito antiguo','Tócalo y un vehículo irá a por la sorpresa. Toca aquí para ver el más cercano.',()=>(S.st.op||0)>0||!S.rel.length,'rel'],
  ['Prepara la defensa','Pon una torreta hacia el lado enemigo. El primer ataque no tarda.',()=>count('tor')>0,'con'],
  ['Enciende tu IA','Construye un datacenter. Mejora el ataque, el blindaje, la extracción y todo lo demás.',()=>S.ia>0,'ia'],
- ['Crece','Funda otra base junto a un yacimiento lejano.',()=>count('base')>1,'con'],
+ ['Crece','Pon antenas para extender tu red y funda otra base junto a un yacimiento lejano.',()=>count('base')>1,'con'],
  ['Al ataque','Reúne 10 vehículos y toca una colmena para atacarla.',()=>S.st.hives>0,'uni']];
 function guide(){if(!G.guide||G.demo||S.over||G.gi>=GUIDE.length){$('guide').hidden=true;return}while(G.gi<GUIDE.length&&GUIDE[G.gi][2]())G.gi++;if(G.gi>=GUIDE.length){$('guide').hidden=true;return}$('guide').hidden=false;txt($('gt'),GUIDE[G.gi][0]);txt($('gd'),GUIDE[G.gi][1])}
 $('gx').onclick=e=>{e.stopPropagation();G.guide=false;guide()};
@@ -1172,13 +1183,13 @@ $('guide').onclick=()=>{const g=GUIDE[G.gi];if(!g||!g[3])return;if(g[3]!=='rel')
 /* HUD */
 function hud(force){if(G.demo&&!force)return;txt($('rn'),Math.floor(S.res[0]));G.gain.push([S.st.played,S.st.got]);while(G.gain.length>2&&S.st.played-G.gain[0][0]>30)G.gain.shift();const a=G.gain[0],dt=S.st.played-a[0];txt($('rr'),`+${dt>3?Math.max(0,Math.round((S.st.got-a[1])/dt*60)):0}`);
  txt($('dh'),`${Math.round(S.dom[0])} %`);txt($('da'),`${Math.round(S.dom[1])} %`);$('bh').style.width=S.dom[0]+'%';$('ba').style.width=S.dom[1]+'%';
- const o=S.e.find(e=>e.ty==='obe'),L=iaLv();$('q0').classList.toggle('none',!S.ia);$('q1').classList.toggle('none',!o);txt($('mhv'),!S.ia?'—':!L?'apagada':S.tr>0?`${Math.floor(S.tr*100)} %`:IA[L].n);$('mh').style.width=(L?(L+(S.tr||0))*25:0)+'%';txt($('mav'),!o?'—':o.pr<1?'en obras':Math.floor(o.ch*100)+' %');$('ma').style.width=(o?o.ch*100:0)+'%';$('mav').style.color=o&&o.ch>.6?'var(--re)':'';
+ const o=S.e.find(e=>e.ty==='obe'),L=iaLv();$('q0').classList.toggle('none',!S.ia);$('q1').classList.toggle('none',!o);txt($('mhv'),!S.ia?'—':!L?'apagada':S.tr>0&&!iaNd()?`${Math.floor(S.tr*100)} %`:IA[L].n);$('mh').style.width=(L?(L+(iaNd()?0:S.tr||0))*25:0)+'%';txt($('mav'),!o?'—':o.pr<1?'en obras':Math.floor(o.ch*100)+' %');$('ma').style.width=(o?o.ch*100:0)+'%';$('mav').style.color=o&&o.ch>.6?'var(--re)':'';
  txt($('clk'),mmss(S.t));
  for(const k of shown()||[]){const b=$('c-'+k);if(!b)continue;const c=(BT[k]||UT[k]).cost;b.classList.toggle('no',S.res[0]<c);b.classList.toggle('lock',!!why(k));txt(b.querySelector('.c'),c);
   if(UT[k]){let n=0,p=0;for(const e of S.e)if(e.q&&!e.s){for(const q of e.q)if(q===k)n++;if(e.q[0]===k)p=Math.max(p,e.qt)}b.querySelector('.pg').style.transform=`scaleX(${p})`;let z=b.querySelector('.k');if(n){if(!z){z=document.createElement('span');z.className='k';b.append(z)}txt(z,n)}else if(z)z.remove()}}
  if(PH.matches&&G.tab==='ia')iaCard();const q=team(),n=q.length,xp=q.filter(u=>u.rv).length;txt($('arm'),`Tropas: ${n}${xp?` (${xp} explorando)`:''}`);
- for(const a of[$('c-ia'),$('t-ia')]){if(a){const L=iaLv(),c=iaCost(),d=dats(),t=S.tr>0&&d;txt(a.querySelector('b'),L||'–');a.querySelector('.ring').style.setProperty('--p',(!L?0:c===null?100:t?S.tr*100:0)+'%');if(a.querySelector('.c'))txt(a.querySelector('.c'),!d?(count('dat')?'En obras':'Apagada'):c===null?'AGI':t?Math.floor(S.tr*100)+' %':c||'Gratis');a.classList.toggle('go',!!d&&!t&&c!==null&&S.res[0]>=c);a.classList.toggle('no',!!d&&!t&&c!==null&&S.res[0]<c)}}
- if(G.tip)tip(G.tip);{const g=G.guide&&!G.demo&&GUIDE[G.gi],id=g&&{uni:G.gi?'tit':'rec',con:['','fab','','','tor','','base'][G.gi],ia:'dat'}[g[3]];for(const b of document.querySelectorAll('.card'))b.classList.toggle('hint',b.id==='c-'+id);if(PH.matches)for(const k in TABS)$('t-'+k).classList.toggle('hint',G.shut&&!!g&&(g[3]===k))}
+ for(const a of[$('c-ia'),$('t-ia')]){if(a){const L=iaLv(),c=iaCost(),d=dats(),nd=iaNd(),t=S.tr>0&&!nd;txt(a.querySelector('b'),L||'–');a.querySelector('.ring').style.setProperty('--p',(!L?0:nd?0:c===null?100:t?S.tr*100:0)+'%');if(a.querySelector('.c'))txt(a.querySelector('.c'),!d?(count('dat')?'En obras':'Apagada'):nd?(count('dat')>d?'En obras':`Faltan ${nd-d}`.replace('Faltan 1','Falta 1')):c===null?'AGI':t?Math.floor(S.tr*100)+' %':c||'Gratis');a.classList.toggle('go',!nd&&!t&&c!==null&&S.res[0]>=c);a.classList.toggle('no',!nd&&!t&&c!==null&&S.res[0]<c)}}
+ if(G.tip)tip(G.tip);{const g=G.guide&&!G.demo&&GUIDE[G.gi],id=g&&{uni:G.gi?'tit':'rec',con:['','fab','','','tor','',S.e.some(e=>e.ty==='ant'&&e.pr>=1)?'base':'ant'][G.gi],ia:'dat'}[g[3]];for(const b of document.querySelectorAll('.card'))b.classList.toggle('hint',b.id==='c-'+id);if(PH.matches)for(const k in TABS)$('t-'+k).classList.toggle('hint',G.shut&&!!g&&(g[3]===k))}
  if($('t-uni'))txt($('t-uni').querySelector('span'),n);{const v=stage.getBoundingClientRect(),w=vw/2/cam.z/T,h=vh/2/cam.z/T;app.classList.toggle('lost',!S.e.some(b=>b.ty==='base'&&Math.abs(b.x-cam.x/T)<w&&Math.abs(b.y-cam.y/T)<h))}for(const k of['auto','ret'])$('o-'+k).setAttribute('aria-pressed',S.sq[0].o===k);
  txt($('stz').querySelector('span'),S.fst>0?'gratis':S.scd>0?Math.ceil(S.scd)+' s':'120');$('stz').querySelector('.cd').style.setProperty('--p',(S.fst>0?0:S.scd/50*100)+'%');ghostUI();panel();guide()}
 const SVG0='<svg width="20" height="16"><path fill="#eaf2f8" d="M1 5h4l5-4v14l-5-4H1z"/><path fill="none" stroke="#eaf2f8" stroke-width="2" d="';
@@ -1242,14 +1253,20 @@ addEventListener('keyup',e=>KEY.delete(e.key.toLowerCase()));addEventListener('b
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!G.demo&&!S.over)setPause(true);AU.c&&AU.c.suspend();session(false)}else wake()});
 
 /* Dibujos por encima de la interferencia */
+/* Dos alcances de la antena: hasta dónde se construye y dónde limpia la señal */
+const SEN=()=>(9+S.th.s*2)*.83;
+function ring(x,a,b,g,c,al){x.globalAlpha=al;x.strokeStyle=c;x.lineWidth=1;x.setLineDash([4,4]);x.beginPath();x.arc(a,b,g*T,0,TAU);x.stroke();x.setLineDash([]);x.globalAlpha=1}
+/* La red al construir: relleno común y solo el borde de fuera */
+function net(x,X,Y){const B=S.e.filter(redR);x.save();x.beginPath();for(const b of B){const r=redR(b)*T;x.moveTo(X(b.x)+r,Y(b.y));x.arc(X(b.x),Y(b.y),r,0,TAU)}x.fillStyle='rgba(79,240,242,.07)';x.fill();
+ x.beginPath();for(const b of B){const r=redR(b),n=r*6|0;for(let i=0;i<n;i++){const a=i/n*TAU,c=(i+1)/n*TAU,p=b.x+Math.cos(a+.5/n*TAU)*r,q=b.y+Math.sin(a+.5/n*TAU)*r;if(B.some(o=>o!==b&&hyp(o.x-p,o.y-q)<redR(o)-.01))continue;x.moveTo(X(b.x+Math.cos(a)*r),Y(b.y+Math.sin(a)*r));x.arc(X(b.x),Y(b.y),r*T,a,c)}}x.strokeStyle='rgba(125,246,255,.55)';x.lineWidth=1.5;x.stroke();x.restore()}
 const UIx={fakes:G.fakes,over(x,X,Y){if(G.demo)return;const m=G.mode,h=G.hov;plan(x,X,Y);
  for(const i of[0]){const o=S.sq[0];const at=o.o==='atk'||(o.o==='auto'&&o.go&&!o.em);if(o.o==='ret'||(o.o==='auto'&&!o.go&&!o.em)||!team().length)continue;const a=X(o.x),b=Y(o.y),w=Math.sin(now*3+i)*1.2;el(x,a,b,4,2.4,'rgba(0,0,0,.4)');ln(x,[a,b,a,b-20],'#eaf3fb',1.4);x.beginPath();x.moveTo(a+.6,b-20);x.quadraticCurveTo(a+6,b-22+w,a+14,b-19);x.lineTo(a+14,b-11);x.quadraticCurveTo(a+6,b-14+w,a+.6,b-11);x.closePath();pt(x,SQC[i],'rgba(0,0,0,.45)',.6);if(at){ln(x,[a+5,b-18.4,a+9.6,b-13],'#10151f',1.1);ln(x,[a+9.6,b-18.4,a+5,b-13],'#10151f',1.1)}else el(x,a+7.4,b-15.8,2.1,2.1,null,'#10151f',1.1)}
  for(const u of team()){const r=u.rv&&S.rel.find(r=>r.id===u.rv);if(!r)continue;const a=X(u.x),b=Y(u.y),c=X(r.x),d=Y(r.y),l=hyp(c-a,d-b),k=REL[r.ty].r?'#ffd36b':'#9ff8f2',i=ICO[u.ty],w=17,h=w*i.height/i.width,v=d-34+(CALM?0:Math.sin(now*3+r.id)*1.4);
   if(l>34){const f=(l-18)/l;x.globalAlpha=.8;x.setLineDash([5,5]);x.lineDashOffset=CALM?0:-now*14;ln(x,[a,b,a+(c-a)*f,b+(d-b)*f],k,1.5);x.setLineDash([]);x.globalAlpha=1}
   poly(x,[c-4,v+9,c+4,v+9,c,v+15],k);el(x,c,v,12,12,'#101825',k,1.4);x.drawImage(i,c-w/2,v-h/2,w,h)}
  if(G.ping){G.ping.t-=.02;const p=G.ping;if(p.t<=0)G.ping=null;else{x.globalAlpha=p.t;x.strokeStyle=p.o==='atk'?'#ff6d5c':'#9ff8f2';x.lineWidth=2;x.beginPath();x.ellipse(X(p.x),Y(p.y),30*p.t,22*p.t,0,0,TAU);x.stroke();x.globalAlpha=1}}
- const b=ID.get(G.sel);if(b){x.strokeStyle=b.s?'#9bf24f':'#9ff8f2';x.lineWidth=1;x.beginPath();x.ellipse(X(b.x),Y(b.y)+2,b.r*T+7,b.r*T*.75+5,0,0,TAU);x.stroke();const g=BT[b.ty].rng||(b.ty==='ant'?9+S.th.s*2:0);if(g&&!b.s){x.globalAlpha=.4;x.setLineDash([4,4]);x.beginPath();x.arc(X(b.x),Y(b.y),g*T,0,TAU);x.stroke();x.setLineDash([]);x.globalAlpha=1}}
- if(m&&h){if(m.k==='build'){const D_=BT[m.ty],n=key({ty:m.ty,lv:1}),e=canPlace(m.ty,h[0],h[1]),a=X(h[0]),b=Y(h[1]);x.globalAlpha=.7;put(n,a,b);if(m.ty==='dat')put('orb',a,b-29);if(m.ty==='tor')putR('tit_t',a,b-5,-.5);x.globalAlpha=1;x.strokeStyle=e?'#ff6d5c':'#9ff8f2';x.lineWidth=2;x.beginPath();x.ellipse(a,b+2,D_.r*T+4,D_.r*T*.8+3,0,0,TAU);x.stroke();const g=D_.rng||(m.ty==='ant'?9+S.th.s*2:0);if(g){x.globalAlpha=.45;x.lineWidth=1;x.setLineDash([4,4]);x.beginPath();x.arc(a,b,g*T,0,TAU);x.stroke();x.setLineDash([]);x.globalAlpha=1}}
+ const b=ID.get(G.sel);if(b){x.strokeStyle=b.s?'#9bf24f':'#9ff8f2';x.lineWidth=1;x.beginPath();x.ellipse(X(b.x),Y(b.y)+2,b.r*T+7,b.r*T*.75+5,0,0,TAU);x.stroke();const g=BT[b.ty].rng||(b.ty==='ant'?SEN():0);if(g&&!b.s)ring(x,X(b.x),Y(b.y),g,'#9ff8f2',.4);if(BT[b.ty].red)ring(x,X(b.x),Y(b.y),BT[b.ty].red,'#9ff8f2',.8)}
+ if(m&&m.k==='build')net(x,X,Y);if(m&&h){if(m.k==='build'){const D_=BT[m.ty],n=key({ty:m.ty,lv:1}),e=canPlace(m.ty,h[0],h[1]),a=X(h[0]),b=Y(h[1]);x.globalAlpha=.7;put(n,a,b);if(m.ty==='dat')put('orb',a,b-29);if(m.ty==='tor')putR('tit_t',a,b-5,-.5);x.globalAlpha=1;x.strokeStyle=e?'#ff6d5c':'#9ff8f2';x.lineWidth=2;x.beginPath();x.ellipse(a,b+2,D_.r*T+4,D_.r*T*.8+3,0,0,TAU);x.stroke();const g=D_.rng||(m.ty==='ant'?SEN():0),q=e?'#ff6d5c':'#9ff8f2';if(g)ring(x,a,b,g,q,.45);if(D_.red)ring(x,a,b,D_.red,q,.8)}
   else if(m.k==='stasis'){x.strokeStyle='#fff';x.lineWidth=1;x.setLineDash([4,3]);x.beginPath();x.arc(X(h[0]),Y(h[1]),5*T,0,TAU);x.stroke();x.setLineDash([])}}}};
 function fakes(dt){for(const f of G.fakes){f.t-=dt;f.x+=Math.cos(f.a)*1.4*dt;f.y+=Math.sin(f.a)*1.4*dt}G.fakes=UIx.fakes=G.fakes.filter(f=>f.t>0&&itS[cellOf(f.x,f.y)]>.3);if(G.fakes.length<9&&Math.random()<dt*5){const x=cam.x/T+(Math.random()-.5)*vw/cam.z/T,y=cam.y/T+(Math.random()-.5)*vh/cam.z/T;if(x>0&&y>0&&x<W&&y<H&&!blocked(x,y)&&itS[cellOf(x,y)]>.45){const m=2+Math.random()*3;G.fakes.push({x,y,a:Math.random()*TAU,t:m,m,ty:['ras','ace','ace','beh'][Math.random()*4|0]})}}}
 

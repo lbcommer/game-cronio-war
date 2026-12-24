@@ -2,6 +2,14 @@
 
 La primera versión de esta lista es la que se ve en la portada del juego: `build.py` la lee de aquí.
 
+## 1.4.0 (2026-12-24)
+
+- Tu red: solo se construye cerca de tus edificios terminados. Un vehículo ya no sirve para fundar una base lejana, ni se pueden encadenar edificios en obras.
+- Las antenas llegan más lejos que los demás edificios: ponlas en cadena para expandirte. Al construir, el mapa marca hasta dónde llega tu red.
+- Tener varios datacenters importa: uno sostiene la IA hasta el nivel 2, dos hasta Experta y tres hasta AGI. Si pierdes uno, la IA baja de nivel hasta que lo repongas, sin volver a entrenar.
+- El datacenter cuesta 130 en lugar de 180, y entrenar Experta y AGI, 300 y 460 en lugar de 380 y 600.
+- En el móvil, el edificio nuevo aparece en el punto de tu red más cercano a donde miras.
+
 ## 1.3.0 (2026-12-24)
 
 - Con IA 3, el ejército rodea al enemigo por dos flancos que atacan a la vez. Al defender, una reserva acude a donde te ataquen.

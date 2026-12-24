@@ -17,21 +17,24 @@ const BT={
  base:{s:0,n:'Base',hp:1000,cost:350,bt:24,r:1.5,dmg:12,cd:.8,rng:6,sh:'laser',em:9,es:3.6,d:'Centro de recogida. Fabrica recolectores, repara y limpia el terreno.'},
  fab:{s:0,n:'Fábrica',hp:480,cost:140,bt:11,r:1.15,em:4,es:2.2,d:'Construye vehículos con inteligencia artificial.'},
  tor:{s:0,n:'Torreta',hp:340,cost:75,bt:6,r:.65,dmg:15,cd:.65,rng:6.6,sh:'laser',em:3.4,es:2.4,d:'Defensa fija. También sirve para sujetar terreno.'},
- ant:{s:0,n:'Antena',hp:200,cost:80,bt:6,r:.6,em:6,es:3,d:'Limpia la interferencia y la contaminación a su alrededor.'},
- dat:{s:0,n:'Datacenter IA',hp:800,cost:180,bt:14,r:1.4,em:5,es:2.4,d:'Enciende tu IA. Cada nivel mejora todo a la vez: ataque, blindaje, extracción, fábricas y táctica.'},
+ ant:{s:0,n:'Antena',hp:200,cost:80,bt:6,r:.6,em:6,es:3,red:15,d:'Extiende tu red para construir más lejos. Limpia la interferencia, que desvía tus disparos.'},
+ dat:{s:0,n:'Datacenter IA',hp:800,cost:130,bt:14,r:1.4,em:5,es:2.4,d:'Enciende tu IA, que lo mejora todo a la vez. Con dos llega a Experta y con tres, a AGI.'},
  colm:{s:1,n:'Colmena',hp:1500,cost:260,bt:22,r:1.55,dmg:13,cd:.9,rng:6,sh:'pulso',es:2.4},
  foso:{s:1,n:'Foso de cría',hp:420,cost:110,bt:10,r:1.1,em:4,es:1.6},
  esp:{s:1,n:'Espina',hp:300,cost:75,bt:7,r:.6,dmg:14,cd:.8,rng:6.2,sh:'acido',em:4,es:1.6},
  obe:{s:1,n:'Mente colmena',hp:1100,cost:300,bt:18,r:1.35,em:6,es:2}
 };
-/* Una sola IA que lo mejora todo. Vive en los datacenters: sin ninguno en pie, se apaga */
-const IA=[{n:'Apagada'},{n:'Asistente',c:0,t:1},{n:'Autónoma',c:220,t:32},{n:'Experta',c:380,t:46},{n:'AGI',c:600,t:62}];
+/* Una sola IA que lo mejora todo. Vive en los datacenters: uno sostiene el nivel 2, dos el 3 y tres el 4; sin ninguno se apaga */
+const IA=[{n:'Apagada'},{n:'Asistente',c:0,t:1},{n:'Autónoma',c:220,t:32},{n:'Experta',c:300,t:46},{n:'AGI',c:460,t:62}];
 const dats=()=>S.e.filter(e=>e.ty==='dat'&&e.pr>=1&&!e.dead).length;
-const iaLv=()=>dats()?S.ia:0;
+const iaMax=()=>{const n=dats();return n?Math.min(4,n+1):0},iaLv=()=>Math.min(S.ia,iaMax());
+/* Datacenters que hacen falta para recuperar el nivel o entrenar el siguiente; 0 si no falta ninguno */
+const iaNd=()=>{const l=iaMax();return!l?1:S.ia>l?S.ia-1:S.ia<4&&S.ia===l?S.ia:0};
 function applyIA(){const L=iaLv();S.th={w:.75*L,a:.75*L,x:.8*L,s:.75*L,p:1+.12*L,ai:L>=3?3:L>=1?2:1,tl:L}}
 const iaCost=()=>S.ia<4?(S.fia>0?0:IA[S.ia+1].c):null;
-function trainIA(){const c=iaCost();if(c===null)return'Tu IA ya es AGI';if(!dats())return'Necesitas un datacenter';if(S.tr>0)return'Ya se está entrenando';if(S.res[0]<c)return'Te falta cronio';if(S.fia>0)S.fia--;else S.res[0]-=c;S.tr=.001;ev('train',0,0);return''}
-function runIA(dt){const n=dats();if(n&&!S.ia){S.ia=1;applyIA();ev('ia',0,0,1)}if(n&&S.tr>0){S.tr+=dt/IA[S.ia+1].t*(.6+.4*n);if(S.tr>=1){S.tr=0;S.ia++;applyIA();ev('ia',0,0,S.ia)}}if(S.on!==!!n){if(S.on&&!n&&S.ia)ev('iaOff',0,0);S.on=!!n;applyIA()}}
+function trainIA(){const c=iaCost();if(c===null)return'Tu IA ya es AGI';if(!dats())return'Necesitas un datacenter';if(iaNd())return`Necesitas ${iaNd()} datacenters en pie`;if(S.tr>0)return'Ya se está entrenando';if(S.res[0]<c)return'Te falta cronio';if(S.fia>0)S.fia--;else S.res[0]-=c;S.tr=.001;ev('train',0,0);return''}
+function runIA(dt){const n=dats();if(n&&!S.ia){S.ia=S.on=1;applyIA();ev('ia',0,0,1)}if(S.tr>0&&S.ia<iaMax()){S.tr+=dt/IA[S.ia+1].t*(.6+.4*n);if(S.tr>=1){S.tr=0;S.on=++S.ia;applyIA();ev('ia',0,0,S.ia)}}
+ const l=iaLv(),o=S.on===true?S.ia:S.on||0;if(S.on!==l){S.on=l;applyIA();if(l!==o)ev(!l?'iaOff':l<o?'iaLow':'iaUp',0,0,l)}}
 const DIFF={
  facil:{n:'Fácil',inc:.5,trick:.1,wave:1.8,maq:600,charge:400,tech:1.8,exp:210,pts:.7,hives:3,cap:20},
  normal:{n:'Normal',inc:.7,trick:.25,wave:1.4,maq:480,charge:300,tech:1.2,exp:165,pts:1,hives:4,cap:30},
@@ -109,7 +112,7 @@ function cluster(cx,cy,n,lo,hi,rad=2.2){let k=0;for(let t=0;t<60&&k<n;t++){const
 
 function newGame(diff='normal',seed=(Math.random()*1e9)|0){
  MAP=genMap(seed);flows.clear();infl.fill(0);itf.fill(0);ID=new Map();
- S={v:2,seed,diff,rng:seed^0x5bd1,t:0,nid:1,res:[320,150],ia:0,tr:0,fia:0,on:false,th:{},at:{w:0,a:0,ai:1,tl:0,s:0,x:0},e:[],n:[],shots:[],
+ S={v:2,seed,diff,rng:seed^0x5bd1,t:0,nid:1,res:[320,150],ia:0,tr:0,fia:0,on:0,th:{},at:{w:0,a:0,ai:1,tl:0,s:0,x:0},e:[],n:[],shots:[],
   met:[],rel:[],mt:55,stz:[],pul:[],scd:0,sq:[{o:'def',x:MAP.A.x+(MAP.A.x<W/2?3.4:-3.4),y:MAP.A.y}],
   asq:[{o:'def',x:MAP.B.x,y:MAP.B.y},{o:'def',x:MAP.B.x,y:MAP.B.y},{o:'def',x:MAP.B.x,y:MAP.B.y}],
   ai:{wave:130*DIFF[diff].wave,wn:0,exp:DIFF[diff].exp,pul:120,maq:DIFF[diff].maq,le:0,al:null,ts:0,sent:0},al:null,ft:0,bt:0,
@@ -286,8 +289,10 @@ function stamp(b,r,f){for(let y=Math.max(0,b.y-r|0);y<=Math.min(H-1,b.y+r);y++)f
 function siteOk(x,y,r){for(let j=-r;j<=r;j+=.5)for(let i=-r;i<=r;i+=.5)if(hyp(i,j)<=r&&blocked(x+i,y+j))return'Hay roca en medio';
  for(const b of S.e)if(b.k==='b'&&!b.dead&&hyp(b.x-x,b.y-y)<b.r+r+.35)return'Muy pegado a otro edificio';
  for(const n of S.n)if(hyp(n.x-x,n.y-y)<r+.45)return'Hay cristales de cronio';if(relAt(x,y,r+.9))return'Hay un meteorito enterrado';return''}
+/* La red: se construye cerca de un edificio terminado, y las antenas llegan más lejos */
+const redR=b=>b.k==='b'&&!b.s&&!b.dead&&b.pr>=1?BT[b.ty].red||10:0;
 function canPlace(ty,x,y){const D=BT[ty];const e=siteOk(x,y,D.r);if(e)return e;if(infl[cellOf(x,y)]<-20)return'Terreno contaminado';
- if(!S.e.some(e=>e.s===0&&hyp(e.x-x,e.y-y)<(e.k==='b'?10:5.5)))return'Demasiado lejos de tus edificios y vehículos';
+ if(!S.e.some(e=>hyp(e.x-x,e.y-y)<redR(e)))return S.e.some(e=>e.k==='b'&&!e.s&&e.pr<1&&hyp(e.x-x,e.y-y)<(BT[e.ty].red||10))?'Espera a que terminen las obras cercanas':'Fuera de tu red: acércate con una antena';
  if(ty==='dat'&&count('dat')>=3)return'Tres datacenters son el máximo';if(S.res[0]<D.cost)return'Te falta cronio';return''}
 function place(ty,x,y){if(canPlace(ty,x,y))return null;S.res[0]-=BT[ty].cost;const b=mkB(ty,x,y);ev('place',x,y,b);return b}
 function train(ty,s=0){const D=UT[ty],src=ty==='rec'?'base':ty==='dro'?'colm':s?'foso':'fab';if(S.res[s]<D.cost)return'Te falta cronio';
@@ -358,15 +363,16 @@ function step(){const dt=DT;if(S.over)return;S.t+=dt;S.st.played+=dt;
 }
 
 /* Piloto automático: mueve la escena de portada */
-function pilot(){const c=S.res[0],h=home(0,MAP.A.x,MAP.A.y);if(!h)return;const nb=count('base'),put=(ty,a,b,o=h)=>{if(c<BT[ty].cost)return;for(let i=0;i<25;i++){const g=Math.random()*TAU,d=a+Math.random()*(b-a);if(place(ty,o.x+Math.cos(g)*d,o.y+Math.sin(g)*d))return}};
+function pilot(){const c=S.res[0],h=home(0,MAP.A.x,MAP.A.y);if(!h)return;const nb=count('base'),put=(ty,a,b,o=h)=>{if(c<BT[ty].cost)return;for(let i=0;i<25;i++){const g=Math.random()*TAU,d=a+Math.random()*(b-a);if(place(ty,o.x+Math.cos(g)*d,o.y+Math.sin(g)*d))return 1}};
  if(count('rec')+S.e.reduce((a,e)=>a+(e.ty==='base'?e.q.length:0),0)<Math.min(12,nb*6))return void train('rec');
  if(!count('fab'))return put('fab',3.5,6);
  if(count('tor')<2+S.t/150)put('tor',3,7);
  if(count('ant')<1+S.t/200)put('ant',4,8);
  if(count('fab')<2&&S.t>200)put('fab',3.5,7);
- if(S.t>75&&!count('dat')){if(c<190)return;put('dat',4,8)}
- if(S.ia&&dats()&&S.tr<=0&&iaCost()!==null&&S.t>120*S.ia){if(c<iaCost())return;trainIA()}
- if(S.t>110*nb&&nb<4&&!(S.al&&S.t-S.al.t<12)&&count('tor')>1){if(c<355)return;const n=S.n.filter(n=>infl[cellOf(n.x,n.y)]>-10&&!S.e.some(b=>b.ty==='base'&&hyp(n.x-b.x,n.y-b.y)<9)).sort((a,b)=>hyp(a.x-h.x,a.y-h.y)-hyp(b.x-h.x,b.y-h.y))[0];if(n)put('base',1.5,5,n)}
+ if(S.t>75&&count('dat')<clamp(S.ia,1,3)){if(c<BT.dat.cost+10)return;put('dat',4,8)}
+ if(S.ia&&!iaNd()&&S.tr<=0&&iaCost()!==null&&S.t>120*S.ia){if(c<iaCost())return;trainIA()}
+ if(S.t>110*nb&&nb<4&&!(S.al&&S.t-S.al.t<12)&&count('tor')>1){const n=S.n.filter(n=>infl[cellOf(n.x,n.y)]>-10&&!S.e.some(b=>b.ty==='base'&&hyp(n.x-b.x,n.y-b.y)<9)).sort((a,b)=>hyp(a.x-h.x,a.y-h.y)-hyp(b.x-h.x,b.y-h.y))[0];
+  if(n){const far=b=>hyp(b.x-n.x,b.y-n.y)-redR(b),b=S.e.filter(redR).sort((a,b)=>far(a)-far(b))[0],near=far(b)<2;if(near&&c<355)return;if(!(near&&put('base',1.5,5,n))&&!S.e.some(e=>e.ty==='ant'&&e.pr<1)){const g=Math.atan2(n.y-b.y,n.x-b.x),d=redR(b)-2.5;put('ant',0,2.4,{x:b.x+Math.cos(g)*d,y:b.y+Math.sin(g)*d})}}}
  if(S.t>150&&h.lv<2&&c>300)levelUp(h);
 
  if(S.t>45&&Math.random()<.12){const r=S.rel.map(r=>[hyp(r.x-h.x,r.y-h.y),r]).sort((a,b)=>a[0]-b[0])[0];if(r&&r[0]<34&&!S.e.some(e=>!e.s&&e.rv))scout(r[1],0)}

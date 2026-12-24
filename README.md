@@ -12,7 +12,8 @@ Una colmena alienígena ha aterrizado y está devorando el planeta. Recoge croni
 - Meteoritos antiguos enterrados con sorpresas dentro, que los dos bandos corren a abrir.
 - Contaminación que se extiende desde las colmenas e interferencia que distorsiona la imagen.
 - Un ejército de vehículos con IA propia: tocas el mapa y ellos deciden cómo llegar y a quién disparar. Su táctica mejora con el nivel de IA: marcha en grupo, formación, flancos a la vez, reserva, avanzadilla y retirada a tiempo. Los alienígenas también aprenden.
-- Datacenter de IA con cuatro niveles, hasta la AGI, que mejora a la vez ataque, blindaje, extracción, fábricas y táctica.
+- Una red que crece con tus edificios: las antenas la llevan lejos para fundar nuevas bases.
+- Una IA con cuatro niveles, hasta la AGI, que mejora a la vez ataque, blindaje, extracción, fábricas y táctica. Vive en tus datacenters: para los niveles altos hacen falta dos y tres, y si caen, baja.
 - Bomba EMP, pulsos alienígenas y cuatro tipos de lluvia de meteoritos.
 - Música y efectos generados con Web Audio, sin archivos de sonido.
 - Flechas en el borde que avisan de ataques, oleadas y meteoritos fuera de la vista.
