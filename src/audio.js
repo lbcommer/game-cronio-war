@@ -30,9 +30,6 @@ function beat(c,o,rv,t,n,x,b){const bar=n>>4,s=n&15,q=(bar>>1)&3,ch=CHR[q],sec=(
  if(x>.34&&s%2)nois(c,[o],t,{ft:'highpass',c:7000,d:.045,g:.05+.04*b});if(s===14&&x>.34)nois(c,[o],t,{ft:'highpass',c:6000,d:.13,g:.045});
  if(x>.7&&s===0)tone(c,[o,rv],t,{w:'sawtooth',f:mf(ch[0]+13),d:1.8,a:.2,g:.06,c:1700,fm:[6,9]})}
 function music(){const c=AU.c;if(!c||c.state!=='running'||AU.rev>c.currentTime)return;const x=clamp(AU.ten,0,1),d=60/(84+x*34)/4;if(AU.next<c.currentTime-.3)AU.next=c.currentTime+.05;while(AU.next<c.currentTime+.18){beat(c,AU.mu,AU.rv,AU.next,AU.step++,x,AU.bt);AU.next+=d}}
-async function backwards(d){const c=AU.c;if(!c||!AU.on)return;AU.rev=c.currentTime+d+.2;const now=c.currentTime;AU.mu.gain.setTargetAtTime(0,now,.08);const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;
- try{const o=new O(2,c.sampleRate*d,c.sampleRate),g=o.createGain(),r=o.createConvolver();r.buffer=impulse(o,1.2,2);const q=o.createGain();q.gain.value=.5;r.connect(q);q.connect(o.destination);g.gain.value=.75;g.connect(o.destination);for(let i=0;i<d/.11;i++)beat(o,g,r,i*.11,(AU.step&~31)+i,.7,1);const b=await o.startRendering();for(let k=0;k<2;k++)b.getChannelData(k).reverse();const s=c.createBufferSource();s.buffer=b;s.playbackRate.setValueAtTime(1.25,c.currentTime);s.playbackRate.linearRampToValueAtTime(.8,c.currentTime+d);s.connect(AU.m);s.start();tone(c,[AU.fx,AU.rv],c.currentTime,{w:'sawtooth',f:60,e:900,d,g:.1,a:d*.7,c:400,ce:4000})}catch(e){}
- AU.mu.gain.setTargetAtTime(MUV,now+d,.5)}
 const GAP={laser:.05,plasma:.07,acido:.07,pulso:.08,obus:.12,espora:.12,mine:.09,coin:.12,hit:.08,boom:.07};
 function sfx(k,x,y,e){const c=AU.c;if(!c||!AU.on||c.state!=='running')return;const t=c.currentTime,g=GAP[k];if(g&&t-(AU.last[k]||0)<g)return;AU.last[k]=t;
  let v=1,p=0;if(x||y){const dx=x*T-cam.x,dy=y*T-cam.y,r=Math.max(vw,vh)/cam.z*.6,d=hyp(dx,dy)/r;v=clamp(1.25-d,0,1);p=clamp(dx/r,-1,1)*.7;if(k==='boom'&&e&&e.k==='b')v=Math.max(v,.35);if(v<.03)return}
@@ -54,12 +51,13 @@ function sfx(k,x,y,e){const c=AU.c;if(!c||!AU.on||c.state!=='running')return;con
  case'meteor':N({c:3000,ce:50,d:1.7,g:.6,r:1});Z({f:80,e:20,d:1.5,g:.6,r:1});[0,1,2,3].forEach(i=>Z({t:.3+i*.09,f:mf(88+[0,4,7,11][i]),d:.6,g:.05,r:1}));break;
  case'place':case'done':Z({w:'triangle',f:330,d:.12,g:.14});Z({t:.09,w:'triangle',f:k==='done'?660:440,d:.2,g:.14,r:1});N({ft:'bandpass',c:2400,d:.05,g:.08});break;
  case'grow':Z({f:90,e:170,d:.7,g:.18,fm:[14,40],r:1});N({ft:'bandpass',c:260,ce:700,d:.6,g:.12,q:6});break;
- case'tech':[0,3,7,12].forEach((n,i)=>Z({t:i*.07,w:'triangle',f:mf(69+n),d:.35,g:.11,r:1}));break;
+ case'train':[0,3,7,12].forEach((n,i)=>Z({t:i*.07,w:'triangle',f:mf(69+n),d:.35,g:.11,r:1}));break;
  case'stasis':Z({f:2400,e:180,d:1.3,g:.2,r:1});Z({f:2412,e:90,d:1.6,g:.16,r:1});N({ft:'highpass',c:3000,d:.9,g:.12,r:1});break;
+ case'iaOff':[0,1,2,3].forEach(i=>Z({t:i*.16,w:'sawtooth',f:520-i*110,e:300-i*60,d:.3,g:.14,c:1800,r:1}));break;
  case'pulse':Z({w:'sawtooth',f:60,e:240,d:1.2,g:.2,fm:[9,30],c:900,r:1});break;
  case'alarm':[0,.18].forEach(q=>Z({t:q,w:'square',f:740,e:560,d:.15,g:.08,c:2400,r:1}));break;
  case'wave':case'obe':case'newHive':[0,1,2].forEach(i=>Z({t:i*.34,w:'sawtooth',f:k==='obe'?110*(1+i*.19):98,e:k==='obe'?90:73,d:.5,g:.15,c:900,ce:250,fm:[31,34],r:1}));break;
- case'ready':[0,4,7,11,16].forEach((n,i)=>Z({t:i*.1,f:mf(72+n),d:1,g:.1,r:1}));break;
+ case'ia':[0,4,7,11,16].forEach((n,i)=>Z({t:i*.1,f:mf(72+n),d:1,g:.1,r:1}));break;
  case'ui':Z({w:'triangle',f:880,d:.05,g:.06});break;case'no':Z({w:'square',f:170,d:.13,g:.07,c:900});break;
  case'over':(e==='victoria'?[0,4,7,12,16]:[0,-1,-5,-9,-12]).forEach((n,i)=>Z({t:i*.2,w:'triangle',f:mf(64+n),d:1.4,g:.16,r:1}))}}
 function ambience(){const c=AU.c;if(!c)return;const q=cellOf(cam.x/T,cam.y/T),v=itS[q];AU.st.gain.setTargetAtTime(v*v*.05*(.6+Math.random()*.8),c.currentTime,.08);AU.hm.gain.setTargetAtTime(v*.05,c.currentTime,.3)}
