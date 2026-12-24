@@ -6,12 +6,12 @@ const mmss=t=>`${t/60|0}:${String(t%60|0).padStart(2,'0')}`;
 const ON={atk:'atacando',def:'en posición',auto:'por iniciativa propia',ret:'replegado'};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
-function toast(t,c='',x,y,ms=5500){if(G.demo)return;const b=document.createElement('button');b.className=c;b.textContent=t;b.onclick=()=>{if(x)goTo(x,y);b.remove()};$('toasts').append(b);while($('toasts').children.length>(PH.matches?2:3))$('toasts').firstChild.remove();setTimeout(()=>b.remove(),ms)}
+function toast(t,c='',x,y,ms=5500){if(G.demo)return;const b=document.createElement('button');b.className=c;b.textContent=t;b.onclick=()=>{const p=typeof x==='function'?x():x&&[x,y];if(p)goTo(p[0],p[1]);b.remove()};$('toasts').append(b);while($('toasts').children.length>(PH.matches?2:3))$('toasts').firstChild.remove();setTimeout(()=>b.remove(),ms)}
 onEv=(k,x,y,o)=>{if(G.quiet)return;if(VFX[k])VFX[k](x,y,o);if(G.demo)return;sfx(k==='shot'?o:k,x,y,o);
  switch(k){case'alarm':toast(o.k==='b'?`Atacan tu ${BT[o.ty].n.toLowerCase()}`:'Atacan a tus recolectores','bad',x,y);break;
  case'metWarn':toast({gran:'Cae un meteorito enorme, lleno de cronio',lluv:'Lluvia de meteoritos en camino',oro:'Meteorito dorado: trae algo valioso'}[o]||'Cae un meteorito con cronio',o==='oro'?'gold':'',x,y,9000);break;
  case'relic':relToast(x,y,o);break;
- case'wave':toast(`Se acerca un ataque: ${o} unidades`,'alien');break;
+ case'wave':{const w=waveAt();toast(`Vienen ${o} enemigos${w?' por el '+rumbo(w[0]-x,w[1]-y):''}`,'alien',waveAt,0,9000);break}
  case'newHive':toast('Nueva colmena en crecimiento','alien',x,y);break;
  case'obe':toast('Los alienígenas despiertan una mente colmena. Si se completa, controlará tus máquinas y pierdes.','alien',x,y,12000);break;
  case'obeDown':toast('Mente colmena destruida. Tardarán en levantar otra.','good');break;
@@ -133,6 +133,23 @@ $('bp').onclick=()=>{sfx('ui');setPause(!G.pause)};$('bs').onclick=()=>{G.sp=G.s
 $('pr').onclick=()=>{sfx('ui');setPause(false)};$('ps').onclick=()=>{$('bs').onclick();txt($('ps'),`Velocidad ${G.sp}x`)};$('pn').onclick=()=>{$('bm').onclick();txt($('pn'),AU.on?'Silenciar':'Activar sonido')};$('pg').onclick=()=>{G.guide=true;setPause(false);guide()};
 const setSnd=v=>{mute(v);$('bm').innerHTML=v?PI.s:PI.n;$('bm').setAttribute('aria-label',v?'Silenciar':'Activar sonido');$('bm').setAttribute('aria-pressed',!v);store.set('gc-snd',v?1:0)};$('bm').onclick=()=>{audioOn();setSnd(!AU.on)};
 
+/* Avisos en el borde: apuntan a lo que pasa fuera de la vista y te llevan allí */
+const rumbo=(x,y)=>['este','sureste','sur','suroeste','oeste','noroeste','norte','noreste'][Math.round(Math.atan2(y,x)/TAU*8+8)%8];
+function waveAt(){const q=S.asq[1];if(q.o!=='atk')return null;let b=null,d=1e9,n=0;for(const e of S.e)if(e.s&&e.sq===1&&e.k==='u'){n++;const v=hyp(e.x-q.x,e.y-q.y);if(v<d){d=v;b=e}}return b&&[b.x,b.y,n]}
+const AR=new Map();let ob=[],fr=null,arT=0;
+function arrows(dt){const L=[];if(!G.demo&&!S.over){const al=S.al&&S.t-S.al.t<6?S.al:null,w=waveAt();
+  if(al)L.push(['al',al.x,al.y,'!','Ir a donde te atacan']);if(w&&!(al&&hyp(al.x-w[0],al.y-w[1])<12))L.push(['wv',w[0],w[1],w[2],'Ver el ataque que se acerca']);
+  const m=S.met.filter(m=>m.k!=='mini').sort((a,b)=>a.t-b.t)[0];if(m)L.push([m.k==='oro'?'or':'me',m.x,m.y,'','Ver dónde cae el meteorito'])}
+ if(!L.length&&!AR.size)return;
+ if((arT-=dt)<0||!fr){arT=.2;const o=stage.getBoundingClientRect(),box=e=>{const r=e.getBoundingClientRect();return[r.left-o.left,r.top-o.top,r.right-o.left,r.bottom-o.top]};fr=box($('sa'));ob=['map','guide','body2','hm','sel','mode','tip'].map(k=>$(k)).concat([...$('toasts').children]).filter(e=>e&&e.offsetParent).map(box)}
+ const seen=new Set(),M=25,cx=(fr[0]+fr[2])/2,cy=(fr[1]+fr[3])/2,put=[];
+ for(const[k,wx,wy,t,lab]of L){const px=vw/2+(wx*T-cam.x)*cam.z,py=vh/2+(wy*T-cam.y)*cam.z,dx=px-cx,dy=py-cy,z=Math.max(Math.abs(dx)/((fr[2]-fr[0])/2-M),Math.abs(dy)/((fr[3]-fr[1])/2-M));
+  if(z<1.02)continue;let x,y;const w=(fr[2]-fr[0])/2-M,h=(fr[3]-fr[1])/2-M,an=Math.atan2(dy,dx),hit=()=>ob.some(r=>x>r[0]-M&&x<r[2]+M&&y>r[1]-M&&y<r[3]+M)||put.some(p=>hyp(p[0]-x,p[1]-y)<46);
+  for(let i=0;i<126;i++){const q=an+(i%2?1:-1)*(i+1>>1)*.05,c=Math.cos(q),s=Math.sin(q),f=Math.min(w/Math.abs(c||1e-6),h/Math.abs(s||1e-6));x=cx+c*f;y=cy+s*f;if(!hit())break}put.push([x,y]);seen.add(k);
+  let e=AR.get(k);if(!e){const b=document.createElement('button');b.className='ar '+k;b.innerHTML='<i><svg viewBox="-22 -22 44 44"><path d="M20 0 9.5-10A13.8 13.8 0 1 0 9.5 10Z"/></svg></i><b></b>';$('arr').append(b);e={b,x,y,i:b.firstChild,t:b.lastChild};b.onclick=()=>{sfx('ui');goTo(e.wx,e.wy)};AR.set(k,e)}
+  const v=1-Math.exp(-dt*14);e.x+=(x-e.x)*v;e.y+=(y-e.y)*v;e.wx=wx;e.wy=wy;txt(e.t,t);if(e.b.ariaLabel!==lab)e.b.setAttribute('aria-label',lab);e.b.style.transform=`translate(${e.x.toFixed(1)}px,${e.y.toFixed(1)}px)`;e.i.style.transform=`rotate(${Math.atan2(py-e.y,px-e.x).toFixed(3)}rad)`}
+ for(const[k,e]of AR)if(!seen.has(k)){e.b.remove();AR.delete(k)}}
+
 /* Mapa: arrastrar, tocar, pellizcar */
 const PT=new Map();let drag=null,pin=null;
 cv.onpointerdown=e=>{audioOn();if(G.demo)return;cv.setPointerCapture(e.pointerId);PT.set(e.pointerId,[e.offsetX,e.offsetY]);const w=toWorld(e.offsetX,e.offsetY),gm=G.touch&&G.mode&&G.mode.k==='build';if(!gm)G.hov=w;if(pin)return;if(e.button===2)smart(...w);else{drag={x:e.offsetX,y:e.offsetY,cx:cam.x,cy:cam.y,mv:0,gh:gm&&G.hov&&hyp(G.hov[0]-w[0],G.hov[1]-w[1])<2.2?[...G.hov]:null}}};
@@ -199,6 +216,7 @@ function finale(dt){const f=G.fin;f.t+=dt;const w=f.k==='victoria',src=w?null:[[
 function showEnd(){if(G.fin)G.fin.done=1;$('fb').hidden=true;$('end').hidden=false;$('end').classList.add('in')}
 /* Vuelta al inicio desde cualquier punto; si la partida sigue viva, queda guardada */
 function toMenu(){sfx('ui');save();for(const k of['end','pm','fb','mode','sel'])$(k).hidden=true;$('toasts').innerHTML='';G.fin=null;G.demo=true;G.pause=false;G.sel=G.rl=0;G.mode=null;app.classList.remove('ended','aiming','hassel');app.classList.add('title');$('menu').hidden=false;title();setTimeout(()=>{size();setZoom(PH.matches?1.6:2.4);demo()},30)}
+if(PH.matches&&window.top===window&&!navigator.standalone&&!matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches)$('inst').hidden=false;
 function title(){$('ct').hidden=!store.get('gc-save2');const b=+(store.get('gc-best')||0);$('bm2').hidden=!b;txt($('bm2'),`Tu mejor marca: ${b} puntos`)}
 $('em').onclick=$('pq').onclick=$('fm').onclick=toMenu;$('fa').onclick=()=>begin(G.diff);$('fr').onclick=showEnd;
 $('ea').onclick=()=>{$('end').hidden=true;begin(G.diff)};$('ev').onclick=()=>{$('end').hidden=true;$('fb').hidden=false};
@@ -211,8 +229,8 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.06,(t-lt)/1000
  if(!G.pause&&!S.over){G.acc+=dt*(G.demo?1:G.sp);let n=0;while(G.acc>=DT&&n++<7){step();G.acc-=DT;if(S.over)break}if(n>=7)G.acc=0}
  if(G.demo){pil+=dt;if(pil>1){pil=0;pilot();if(S.over||S.t>900)demo()}const[a,b]=demoCam();cam.x+=(a-cam.x)*dt*.4;cam.y+=(b-cam.y)*dt*.4}
  else{const v=420/cam.z*dt*1.4;let a=0,b=0;if(KEY.has('a')||KEY.has('arrowleft'))a--;if(KEY.has('d')||KEY.has('arrowright'))a++;if(KEY.has('w')||KEY.has('arrowup'))b--;if(KEY.has('s')||KEY.has('arrowdown'))b++;if(a||b){cam.tx=null;cam.x+=a*v;cam.y+=b*v;limit()}}
- if(G.fin&&!G.demo)finale(dt);fakes(dt);draw(G.pause?0.0001:dt,UIx);
- hudT+=dt;if(hudT>.2){hudT=0;if(!G.demo){hud();mini($('map'));const o=S.e.find(e=>e.ty==='obe');AU.bt=S.bt;const x=.14+S.dom[1]*.011+(o?.12+o.ch*.35:0)+S.bt*.5;AU.ten+=(x-AU.ten)*(x>AU.ten?.12:.03)}else AU.ten=.2;ambience()}
+ if(G.fin&&!G.demo)finale(dt);fakes(dt);draw(G.pause?0.0001:dt,UIx,dt);arrows(dt);
+ hudT+=dt;if(hudT>.2){hudT=0;if(!G.demo){hud();mini($('map'),waveAt());const o=S.e.find(e=>e.ty==='obe');AU.bt=S.bt;const x=.14+S.dom[1]*.011+(o?.12+o.ch*.35:0)+S.bt*.5;AU.ten+=(x-AU.ten)*(x>AU.ten?.12:.03)}else AU.ten=.2;ambience()}
  amb+=dt;if(amb>.05){amb=0;if(!G.pause)music();else if(AU.c)AU.next=AU.c.currentTime+.05}
  if(!document.hidden&&frames>90){slow+=((t-lt0>26?1:-.6)-slow*.01);lt0=t;if(slow>45&&QS>.55){QS*=.8;slow=0;size()}if(slow<-20)slow=-20}else lt0=t;
  svT+=dt;if(svT>15){svT=0;save()}}

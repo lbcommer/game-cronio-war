@@ -12,6 +12,7 @@ button:hover{background:var(--p3)}button:active{background:#17567f}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 button[aria-pressed=true]{background:linear-gradient(#2476b0,#17527e);box-shadow:inset 0 0 0 1px #6cc0ff}
 button:disabled{opacity:.5;cursor:default}
+@media(display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
 canvas{display:block}
 #app{height:100%;display:flex;flex-direction:column}
 #top,#dock{background:var(--p);padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));position:relative;z-index:2}
@@ -109,6 +110,15 @@ kbd{font:600 13px/1 'Saira',sans-serif;color:var(--mut)}h3{margin:0;font:600 13p
 /* Final: la consola se retira y queda una barra con las salidas */
 #fb{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100% - 20px);display:flex;align-items:center;gap:6px;padding:7px 7px 7px 16px;border-radius:17px;background:#0e1623f5;box-shadow:inset 0 0 0 1px #a0c8f02e,0 10px 34px #0008}#fb>div{margin-right:10px;line-height:1.2}#fb b{display:block;font-size:16px}#fb span{color:var(--cy);font-weight:700}#fb button{white-space:nowrap}#fa{color:#04222a;background:linear-gradient(#7ff5f7,#27c6d2);box-shadow:none;font-weight:700}
 .ended #body2,.ended #guide,.ended #sel,.ended #toasts,.ended #btns button{display:none!important}
+/* Avisos en el borde */
+#sa{position:absolute;visibility:hidden;pointer-events:none;top:var(--tp,50px);left:max(4px,env(safe-area-inset-left,0px));right:max(4px,env(safe-area-inset-right,0px));bottom:max(4px,env(safe-area-inset-bottom,0px))}
+#arr .ar{position:absolute;z-index:1;left:-22px;top:-22px;width:44px;min-height:44px;height:44px;padding:0;background:none;box-shadow:none;border-radius:50%;display:grid;place-items:center;will-change:transform;--c:#ffb43f;--k:#3d2806}
+.ar i{position:absolute;inset:0}.ar svg{display:block;width:44px;height:44px;overflow:visible;filter:drop-shadow(0 2px 5px #000a)}.ar path{fill:var(--k);stroke:var(--c);stroke-width:2.4;stroke-linejoin:round}
+.ar b{position:relative;font:800 16px/1 'Saira',sans-serif;color:#fff}#arr .al{--c:#ff7364;--k:#8c1c22}#arr .wv{--c:#e29af5;--k:#4a1a63}#arr .or{--k:#7a5200;--c:#ffd873}
+.ar.me b::before,.ar.or b::before{content:'';display:block;width:13px;height:16px;background:linear-gradient(100deg,#fff 48%,var(--c) 50%);clip-path:polygon(50% 0,100% 32%,82% 82%,50% 100%,18% 82%,0 32%)}
+.al svg{animation:al .7s ease-in-out infinite alternate}@keyframes al{to{transform:scale(1.16)}}@media(prefers-reduced-motion:reduce){.al svg{animation:none}}
+.title #arr,.ended #arr{display:none}
+#rot{display:none}@media(orientation:portrait) and (max-width:799px){#menu #rot{display:flex;align-items:center;gap:9px;color:var(--mut);font-size:14px;margin:14px 0 0}}
 /* La página no se amplía: el zoom es solo del mapa */
 html,body,#app,#app *{touch-action:pan-x pan-y}html,body{overscroll-behavior:none}#app #cv,#app #map{touch-action:none}
 .ended #hm{display:none!important}#end .acts button{flex:1 1 40%}#end .acts .big{flex-basis:100%}@media(max-height:560px) and (min-width:561px){#end .acts .big{flex-basis:30%}#end .acts button{flex-basis:20%}}
@@ -193,6 +203,7 @@ html,body,#app,#app *{touch-action:pan-x pan-y}html,body{overscroll-behavior:non
  </div>
  <div id="stage">
   <canvas id="cv"></canvas>
+  <div id="sa"></div><div id="arr"></div>
   <div id="guide" hidden><b id="gt"></b><span id="gd"></span><br><button id="gx" aria-label="Ocultar guía">Ocultar</button></div>
   <div id="toasts" aria-live="polite"></div>
   <div id="mode" hidden><span id="mt"></span><button id="mk" hidden>Construir</button><button id="mx">Cancelar</button></div>
@@ -202,6 +213,7 @@ html,body,#app,#app *{touch-action:pan-x pan-y}html,body{overscroll-behavior:non
    <p>Una colmena ha aterrizado y está devorando el planeta. Recoge cronio, levanta tu ejército y destrúyela antes de que despierte su mente y tome el control de tus máquinas.</p>
    <div class="seg" id="df" role="group" aria-label="Dificultad"></div>
    <p id="bm2" hidden></p><div class="acts"><button class="big" id="go">Empezar partida</button><button id="ct" hidden>Continuar la guardada</button></div>
+   <p id="rot"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><rect x="2" y="7" width="26" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M24 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9 3.5q6-3 12 0m0 0-.6-3m.6 3-3 .5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>En horizontal verás más mapa</p>
    <details><summary>Cómo se juega</summary><ul>
     <li>Los recolectores trabajan solos. Tú decides qué construir, qué fabricar y a dónde va tu ejército: toca el mapa y van.</li>
     <li>La mancha morada es contaminación: ahí no puedes recoger ni construir. Se retira al destruir colmenas o al poner antenas y bases cerca.</li>
@@ -210,6 +222,8 @@ html,body,#app,#app *{touch-action:pan-x pan-y}html,body{overscroll-behavior:non
     <li>El datacenter enciende tu IA. Cada nivel mejora a la vez el ataque, el blindaje, la extracción, las fábricas y la coordinación. Si pierdes todos tus datacenters, se apaga.</li>
     <li>La bomba EMP congela todo en una zona durante 11 segundos, también la mente colmena.</li>
     <li>Móvil: arrastra para moverte, pellizca para acercar y toca dos veces el suelo para volver a la vista normal. La velocidad y el sonido están en la pausa. Ordenador: arrastra o WASD, rueda para acercar, Q iniciativa, E replegar, F bomba EMP, 1 a 9 construir y fabricar, T entrenar la IA, espacio pausa. Clic derecho en un vehículo de la consola cancela el último pedido.</li>
+    <li>Las flechas del borde avisan de lo que pasa fuera de tu vista: roja, te atacan; morada, viene un ataque; dorada, cae un meteorito. Tócalas para ir allí.</li>
+    <li id="inst" hidden>A pantalla completa en el móvil: abre el menú de compartir del navegador y elige «Añadir a pantalla de inicio». La partida guardada en el navegador no pasa a la app.</li>
    </ul></details></div></div>
   <div id="fb" hidden><div><b id="ft"></b><span id="fs"></span></div><button id="fr">Resumen</button><button id="fm">Menú</button><button id="fa">Otra partida</button></div>
   <div id="pm" class="ov" hidden><div class="box"><h2>Pausa</h2><div class="acts"><button class="big" id="pr">Continuar</button><button id="ps">Velocidad 1x</button><button id="pn">Sonido</button><button id="pg">Mostrar la guía</button><button id="pq">Menú principal</button></div></div></div>

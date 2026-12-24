@@ -15,7 +15,12 @@ Una colmena alienígena ha aterrizado y está devorando el planeta. Recoge croni
 - Datacenter de IA con cuatro niveles, hasta la AGI, que mejora a la vez ataque, blindaje, extracción, fábricas y coordinación.
 - Bomba EMP, pulsos alienígenas y cuatro tipos de lluvia de meteoritos.
 - Música y efectos generados con Web Audio, sin archivos de sonido.
+- Flechas en el borde que avisan de ataques, oleadas y meteoritos fuera de la vista.
 - Tres dificultades, guardado automático en el navegador y puntuación.
+
+## A pantalla completa en el móvil
+
+Abre la página, entra en el menú de compartir del navegador y elige «Añadir a pantalla de inicio». Se abre como una app, sin las barras del navegador.
 
 ## Controles
 

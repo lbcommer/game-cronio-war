@@ -9,6 +9,10 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Cronio">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 <title>Guerra del Cronio</title>
 <meta name="claude:search" content="Juego de estrategia 2D en tiempo real con gráficos vectoriales, en español, para un jugador contra la máquina. Se recoge un recurso llamado cronio en un mapa aleatorio, se levantan bases, torretas y fábricas, se manda un ejército de vehículos con IA y se destruyen las colmenas alienígenas. Hay contaminación morada, interferencias, meteoritos, bomba EMP y datacenters de IA. RTS de navegador, simulador de civilización y guerra.">
@@ -24,6 +28,7 @@ button:hover{background:var(--p3)}button:active{background:#17567f}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 button[aria-pressed=true]{background:linear-gradient(#2476b0,#17527e);box-shadow:inset 0 0 0 1px #6cc0ff}
 button:disabled{opacity:.5;cursor:default}
+@media(display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
 canvas{display:block}
 #app{height:100%;display:flex;flex-direction:column}
 #top,#dock{background:var(--p);padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));position:relative;z-index:2}
@@ -121,6 +126,15 @@ kbd{font:600 13px/1 'Saira',sans-serif;color:var(--mut)}h3{margin:0;font:600 13p
 /* Final: la consola se retira y queda una barra con las salidas */
 #fb{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100% - 20px);display:flex;align-items:center;gap:6px;padding:7px 7px 7px 16px;border-radius:17px;background:#0e1623f5;box-shadow:inset 0 0 0 1px #a0c8f02e,0 10px 34px #0008}#fb>div{margin-right:10px;line-height:1.2}#fb b{display:block;font-size:16px}#fb span{color:var(--cy);font-weight:700}#fb button{white-space:nowrap}#fa{color:#04222a;background:linear-gradient(#7ff5f7,#27c6d2);box-shadow:none;font-weight:700}
 .ended #body2,.ended #guide,.ended #sel,.ended #toasts,.ended #btns button{display:none!important}
+/* Avisos en el borde */
+#sa{position:absolute;visibility:hidden;pointer-events:none;top:var(--tp,50px);left:max(4px,env(safe-area-inset-left,0px));right:max(4px,env(safe-area-inset-right,0px));bottom:max(4px,env(safe-area-inset-bottom,0px))}
+#arr .ar{position:absolute;z-index:1;left:-22px;top:-22px;width:44px;min-height:44px;height:44px;padding:0;background:none;box-shadow:none;border-radius:50%;display:grid;place-items:center;will-change:transform;--c:#ffb43f;--k:#3d2806}
+.ar i{position:absolute;inset:0}.ar svg{display:block;width:44px;height:44px;overflow:visible;filter:drop-shadow(0 2px 5px #000a)}.ar path{fill:var(--k);stroke:var(--c);stroke-width:2.4;stroke-linejoin:round}
+.ar b{position:relative;font:800 16px/1 'Saira',sans-serif;color:#fff}#arr .al{--c:#ff7364;--k:#8c1c22}#arr .wv{--c:#e29af5;--k:#4a1a63}#arr .or{--k:#7a5200;--c:#ffd873}
+.ar.me b::before,.ar.or b::before{content:'';display:block;width:13px;height:16px;background:linear-gradient(100deg,#fff 48%,var(--c) 50%);clip-path:polygon(50% 0,100% 32%,82% 82%,50% 100%,18% 82%,0 32%)}
+.al svg{animation:al .7s ease-in-out infinite alternate}@keyframes al{to{transform:scale(1.16)}}@media(prefers-reduced-motion:reduce){.al svg{animation:none}}
+.title #arr,.ended #arr{display:none}
+#rot{display:none}@media(orientation:portrait) and (max-width:799px){#menu #rot{display:flex;align-items:center;gap:9px;color:var(--mut);font-size:14px;margin:14px 0 0}}
 /* La página no se amplía: el zoom es solo del mapa */
 html,body,#app,#app *{touch-action:pan-x pan-y}html,body{overscroll-behavior:none}#app #cv,#app #map{touch-action:none}
 .ended #hm{display:none!important}#end .acts button{flex:1 1 40%}#end .acts .big{flex-basis:100%}@media(max-height:560px) and (min-width:561px){#end .acts .big{flex-basis:30%}#end .acts button{flex-basis:20%}}
@@ -207,6 +221,7 @@ html,body,#app,#app *{touch-action:pan-x pan-y}html,body{overscroll-behavior:non
  </div>
  <div id="stage">
   <canvas id="cv"></canvas>
+  <div id="sa"></div><div id="arr"></div>
   <div id="guide" hidden><b id="gt"></b><span id="gd"></span><br><button id="gx" aria-label="Ocultar guía">Ocultar</button></div>
   <div id="toasts" aria-live="polite"></div>
   <div id="mode" hidden><span id="mt"></span><button id="mk" hidden>Construir</button><button id="mx">Cancelar</button></div>
@@ -216,6 +231,7 @@ html,body,#app,#app *{touch-action:pan-x pan-y}html,body{overscroll-behavior:non
    <p>Una colmena ha aterrizado y está devorando el planeta. Recoge cronio, levanta tu ejército y destrúyela antes de que despierte su mente y tome el control de tus máquinas.</p>
    <div class="seg" id="df" role="group" aria-label="Dificultad"></div>
    <p id="bm2" hidden></p><div class="acts"><button class="big" id="go">Empezar partida</button><button id="ct" hidden>Continuar la guardada</button></div>
+   <p id="rot"><svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><rect x="2" y="7" width="26" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M24 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9 3.5q6-3 12 0m0 0-.6-3m.6 3-3 .5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>En horizontal verás más mapa</p>
    <details><summary>Cómo se juega</summary><ul>
     <li>Los recolectores trabajan solos. Tú decides qué construir, qué fabricar y a dónde va tu ejército: toca el mapa y van.</li>
     <li>La mancha morada es contaminación: ahí no puedes recoger ni construir. Se retira al destruir colmenas o al poner antenas y bases cerca.</li>
@@ -224,6 +240,8 @@ html,body,#app,#app *{touch-action:pan-x pan-y}html,body{overscroll-behavior:non
     <li>El datacenter enciende tu IA. Cada nivel mejora a la vez el ataque, el blindaje, la extracción, las fábricas y la coordinación. Si pierdes todos tus datacenters, se apaga.</li>
     <li>La bomba EMP congela todo en una zona durante 11 segundos, también la mente colmena.</li>
     <li>Móvil: arrastra para moverte, pellizca para acercar y toca dos veces el suelo para volver a la vista normal. La velocidad y el sonido están en la pausa. Ordenador: arrastra o WASD, rueda para acercar, Q iniciativa, E replegar, F bomba EMP, 1 a 9 construir y fabricar, T entrenar la IA, espacio pausa. Clic derecho en un vehículo de la consola cancela el último pedido.</li>
+    <li>Las flechas del borde avisan de lo que pasa fuera de tu vista: roja, te atacan; morada, viene un ataque; dorada, cae un meteorito. Tócalas para ir allí.</li>
+    <li id="inst" hidden>A pantalla completa en el móvil: abre el menú de compartir del navegador y elige «Añadir a pantalla de inicio». La partida guardada en el navegador no pasa a la app.</li>
    </ul></details></div></div>
   <div id="fb" hidden><div><b id="ft"></b><span id="fs"></span></div><button id="fr">Resumen</button><button id="fm">Menú</button><button id="fa">Otra partida</button></div>
   <div id="pm" class="ov" hidden><div class="box"><h2>Pausa</h2><div class="acts"><button class="big" id="pr">Continuar</button><button id="ps">Velocidad 1x</button><button id="pn">Sonido</button><button id="pg">Mostrar la guía</button><button id="pq">Menú principal</button></div></div></div>
@@ -753,9 +771,9 @@ const SQC=['#6cc0ff','#ffc04a','#ff7a8a'];
 const add=()=>cx.globalCompositeOperation='lighter',nor=()=>cx.globalCompositeOperation='source-over';
 const key=e=>{const k=e.ty;return k==='base'||k==='fab'||k==='tor'||k==='colm'?k+Math.min(3,e.lv):k};
 
-function draw(dt,UIx){now+=dt;frames++;
- if(cam.tz){const[z,x,y]=cam.tz,d=z-cam.z;if(Math.abs(d)<.01){setZoom(z,x,y)}else setZoom(cam.z+d*(1-Math.exp(-dt*12)),x,y,true)}
- if(cam.tx!=null){const k=1-Math.exp(-dt*9);cam.x+=(cam.tx-cam.x)*k;cam.y+=(cam.ty-cam.y)*k;if(hyp(cam.tx-cam.x,cam.ty-cam.y)<1)cam.tx=null;limit()}pickQ();
+function draw(dt,UIx,rt=dt){now+=dt;frames++;
+ if(cam.tz){const[z,x,y]=cam.tz,d=z-cam.z;if(Math.abs(d)<.01){setZoom(z,x,y)}else setZoom(cam.z+d*(1-Math.exp(-rt*12)),x,y,true)}
+ if(cam.tx!=null){const k=1-Math.exp(-rt*9);cam.x+=(cam.tx-cam.x)*k;cam.y+=(cam.ty-cam.y)*k;if(hyp(cam.tx-cam.x,cam.ty-cam.y)<1)cam.tx=null;limit()}pickQ();
  for(let i=0;i<N;i++)itS[i]+=(itf[i]-itS[i])*Math.min(1,dt*3);fT-=dt;if(fT<=0){fT=.2;fields()}
  shake*=Math.exp(-dt*7);const sx=shake>.2?(Math.random()-.5)*shake:0,sy=shake>.2?(Math.random()-.5)*shake:0;
  const k=cam.z*dpr,w=vw/cam.z,h=vh/cam.z,L=cam.x-w/2+sx,U=cam.y-h/2+sy,tk=now*(CALM?2:12)|0,X=x=>x*T,Y=y=>y*T,off=(x,y,m)=>x<L-m||y<U-m||x>L+w+m||y>U+h+m;
@@ -826,7 +844,7 @@ function interfere(L,U,w,h,tk,wt){if(!PIL.n)return;let any=false;for(let y=Math.
  wt();cx.setLineDash([3,5,12,5]);cx.lineDashOffset=now*20;cx.strokeStyle='rgba(240,170,255,.35)';cx.lineWidth=.9;cx.stroke(PIL);cx.setLineDash([])}
 
 /* Minimapa */
-function mini(c){const r=PH.matches?3:2,cw=Math.round(c.clientWidth*r)||288,cH=Math.round(c.clientHeight*r)||192;if(c.width!==cw){c.width=cw;c.height=cH}const x=c.getContext('2d'),k=cw/WW,s=1/k;x.setTransform(1,0,0,1,0,0);x.imageSmoothingQuality='high';x.drawImage(OVER,EXT/2,EXT/2,WW/2,HH/2,0,0,cw,cH);x.setTransform(k,0,0,k,0,0);
+function mini(c,wv){const r=PH.matches?3:2,cw=Math.round(c.clientWidth*r)||288,cH=Math.round(c.clientHeight*r)||192;if(c.width!==cw){c.width=cw;c.height=cH}const x=c.getContext('2d'),k=cw/WW,s=1/k;x.setTransform(1,0,0,1,0,0);x.imageSmoothingQuality='high';x.drawImage(OVER,EXT/2,EXT/2,WW/2,HH/2,0,0,cw,cH);x.setTransform(k,0,0,k,0,0);
  x.fillStyle='rgba(60,150,255,.22)';x.fill(PH_);x.strokeStyle='#6cc0ff';x.lineWidth=2*s;x.stroke(PH_);x.fillStyle='rgba(150,48,196,.8)';x.fill(PA);x.strokeStyle='#f0a4ff';x.lineWidth=1.6*s;x.stroke(PA);
  x.fillStyle='#4ff0f2';for(const n of S.n){x.beginPath();x.arc(n.x*T,n.y*T,2.1*s,0,TAU);x.fill()}
  for(const r of S.rel){const q=3.4*s;poly(x,[r.x*T,r.y*T-q,r.x*T+q,r.y*T,r.x*T,r.y*T+q,r.x*T-q,r.y*T],REL[r.ty].r?'#ffc04a':'#fff','#1a0e10',1.2*s)}
@@ -834,6 +852,7 @@ function mini(c){const r=PH.matches?3:2,cw=Math.round(c.clientWidth*r)||288,cH=M
  for(const e of S.e){if(e.s&&itS[cellOf(e.x,e.y)]>.35)continue;const q=(e.k==='b'?(e.r>1.2?5.4:3.8):2.3)*s;x.beginPath();if(e.k==='b')x.rect(e.x*T-q,e.y*T-q,q*2,q*2);else x.arc(e.x*T,e.y*T,q,0,TAU);x.fillStyle=e.s?'#9bf24f':e.k==='b'?'#fff':'#7cc8ff';x.fill();if(e.k==='b'){x.strokeStyle='#0b0e16';x.lineWidth=1.4*s;x.stroke()}}
  for(const e of S.e)if(e.ty==='obe'&&now%1<.6)el(x,e.x*T,e.y*T,9*s,9*s,null,'#ff6bff',2.6*s);
  for(const m of S.met)el(x,m.x*T,m.y*T,(6+(now*14%10))*s,(6+(now*14%10))*s,null,'#ffc04a',2.6*s);
+ if(wv)el(x,wv[0]*T,wv[1]*T,(7+now*9%6)*s,(7+now*9%6)*s,null,'#f0a4ff',2.8*s);
  if(S.al&&S.t-S.al.t<6&&now%.6<.35)el(x,S.al.x*T,S.al.y*T,10*s,10*s,null,'#ff5a4a',2.6*s);
  rr(x,cam.x-vw/cam.z/2,cam.y-vh/cam.z/2,vw/cam.z,vh/cam.z,6*s,null,'#fff',1.6*s)}
 
@@ -910,12 +929,12 @@ const mmss=t=>`${t/60|0}:${String(t%60|0).padStart(2,'0')}`;
 const ON={atk:'atacando',def:'en posición',auto:'por iniciativa propia',ret:'replegado'};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
-function toast(t,c='',x,y,ms=5500){if(G.demo)return;const b=document.createElement('button');b.className=c;b.textContent=t;b.onclick=()=>{if(x)goTo(x,y);b.remove()};$('toasts').append(b);while($('toasts').children.length>(PH.matches?2:3))$('toasts').firstChild.remove();setTimeout(()=>b.remove(),ms)}
+function toast(t,c='',x,y,ms=5500){if(G.demo)return;const b=document.createElement('button');b.className=c;b.textContent=t;b.onclick=()=>{const p=typeof x==='function'?x():x&&[x,y];if(p)goTo(p[0],p[1]);b.remove()};$('toasts').append(b);while($('toasts').children.length>(PH.matches?2:3))$('toasts').firstChild.remove();setTimeout(()=>b.remove(),ms)}
 onEv=(k,x,y,o)=>{if(G.quiet)return;if(VFX[k])VFX[k](x,y,o);if(G.demo)return;sfx(k==='shot'?o:k,x,y,o);
  switch(k){case'alarm':toast(o.k==='b'?`Atacan tu ${BT[o.ty].n.toLowerCase()}`:'Atacan a tus recolectores','bad',x,y);break;
  case'metWarn':toast({gran:'Cae un meteorito enorme, lleno de cronio',lluv:'Lluvia de meteoritos en camino',oro:'Meteorito dorado: trae algo valioso'}[o]||'Cae un meteorito con cronio',o==='oro'?'gold':'',x,y,9000);break;
  case'relic':relToast(x,y,o);break;
- case'wave':toast(`Se acerca un ataque: ${o} unidades`,'alien');break;
+ case'wave':{const w=waveAt();toast(`Vienen ${o} enemigos${w?' por el '+rumbo(w[0]-x,w[1]-y):''}`,'alien',waveAt,0,9000);break}
  case'newHive':toast('Nueva colmena en crecimiento','alien',x,y);break;
  case'obe':toast('Los alienígenas despiertan una mente colmena. Si se completa, controlará tus máquinas y pierdes.','alien',x,y,12000);break;
  case'obeDown':toast('Mente colmena destruida. Tardarán en levantar otra.','good');break;
@@ -1037,6 +1056,23 @@ $('bp').onclick=()=>{sfx('ui');setPause(!G.pause)};$('bs').onclick=()=>{G.sp=G.s
 $('pr').onclick=()=>{sfx('ui');setPause(false)};$('ps').onclick=()=>{$('bs').onclick();txt($('ps'),`Velocidad ${G.sp}x`)};$('pn').onclick=()=>{$('bm').onclick();txt($('pn'),AU.on?'Silenciar':'Activar sonido')};$('pg').onclick=()=>{G.guide=true;setPause(false);guide()};
 const setSnd=v=>{mute(v);$('bm').innerHTML=v?PI.s:PI.n;$('bm').setAttribute('aria-label',v?'Silenciar':'Activar sonido');$('bm').setAttribute('aria-pressed',!v);store.set('gc-snd',v?1:0)};$('bm').onclick=()=>{audioOn();setSnd(!AU.on)};
 
+/* Avisos en el borde: apuntan a lo que pasa fuera de la vista y te llevan allí */
+const rumbo=(x,y)=>['este','sureste','sur','suroeste','oeste','noroeste','norte','noreste'][Math.round(Math.atan2(y,x)/TAU*8+8)%8];
+function waveAt(){const q=S.asq[1];if(q.o!=='atk')return null;let b=null,d=1e9,n=0;for(const e of S.e)if(e.s&&e.sq===1&&e.k==='u'){n++;const v=hyp(e.x-q.x,e.y-q.y);if(v<d){d=v;b=e}}return b&&[b.x,b.y,n]}
+const AR=new Map();let ob=[],fr=null,arT=0;
+function arrows(dt){const L=[];if(!G.demo&&!S.over){const al=S.al&&S.t-S.al.t<6?S.al:null,w=waveAt();
+  if(al)L.push(['al',al.x,al.y,'!','Ir a donde te atacan']);if(w&&!(al&&hyp(al.x-w[0],al.y-w[1])<12))L.push(['wv',w[0],w[1],w[2],'Ver el ataque que se acerca']);
+  const m=S.met.filter(m=>m.k!=='mini').sort((a,b)=>a.t-b.t)[0];if(m)L.push([m.k==='oro'?'or':'me',m.x,m.y,'','Ver dónde cae el meteorito'])}
+ if(!L.length&&!AR.size)return;
+ if((arT-=dt)<0||!fr){arT=.2;const o=stage.getBoundingClientRect(),box=e=>{const r=e.getBoundingClientRect();return[r.left-o.left,r.top-o.top,r.right-o.left,r.bottom-o.top]};fr=box($('sa'));ob=['map','guide','body2','hm','sel','mode','tip'].map(k=>$(k)).concat([...$('toasts').children]).filter(e=>e&&e.offsetParent).map(box)}
+ const seen=new Set(),M=25,cx=(fr[0]+fr[2])/2,cy=(fr[1]+fr[3])/2,put=[];
+ for(const[k,wx,wy,t,lab]of L){const px=vw/2+(wx*T-cam.x)*cam.z,py=vh/2+(wy*T-cam.y)*cam.z,dx=px-cx,dy=py-cy,z=Math.max(Math.abs(dx)/((fr[2]-fr[0])/2-M),Math.abs(dy)/((fr[3]-fr[1])/2-M));
+  if(z<1.02)continue;let x,y;const w=(fr[2]-fr[0])/2-M,h=(fr[3]-fr[1])/2-M,an=Math.atan2(dy,dx),hit=()=>ob.some(r=>x>r[0]-M&&x<r[2]+M&&y>r[1]-M&&y<r[3]+M)||put.some(p=>hyp(p[0]-x,p[1]-y)<46);
+  for(let i=0;i<126;i++){const q=an+(i%2?1:-1)*(i+1>>1)*.05,c=Math.cos(q),s=Math.sin(q),f=Math.min(w/Math.abs(c||1e-6),h/Math.abs(s||1e-6));x=cx+c*f;y=cy+s*f;if(!hit())break}put.push([x,y]);seen.add(k);
+  let e=AR.get(k);if(!e){const b=document.createElement('button');b.className='ar '+k;b.innerHTML='<i><svg viewBox="-22 -22 44 44"><path d="M20 0 9.5-10A13.8 13.8 0 1 0 9.5 10Z"/></svg></i><b></b>';$('arr').append(b);e={b,x,y,i:b.firstChild,t:b.lastChild};b.onclick=()=>{sfx('ui');goTo(e.wx,e.wy)};AR.set(k,e)}
+  const v=1-Math.exp(-dt*14);e.x+=(x-e.x)*v;e.y+=(y-e.y)*v;e.wx=wx;e.wy=wy;txt(e.t,t);if(e.b.ariaLabel!==lab)e.b.setAttribute('aria-label',lab);e.b.style.transform=`translate(${e.x.toFixed(1)}px,${e.y.toFixed(1)}px)`;e.i.style.transform=`rotate(${Math.atan2(py-e.y,px-e.x).toFixed(3)}rad)`}
+ for(const[k,e]of AR)if(!seen.has(k)){e.b.remove();AR.delete(k)}}
+
 /* Mapa: arrastrar, tocar, pellizcar */
 const PT=new Map();let drag=null,pin=null;
 cv.onpointerdown=e=>{audioOn();if(G.demo)return;cv.setPointerCapture(e.pointerId);PT.set(e.pointerId,[e.offsetX,e.offsetY]);const w=toWorld(e.offsetX,e.offsetY),gm=G.touch&&G.mode&&G.mode.k==='build';if(!gm)G.hov=w;if(pin)return;if(e.button===2)smart(...w);else{drag={x:e.offsetX,y:e.offsetY,cx:cam.x,cy:cam.y,mv:0,gh:gm&&G.hov&&hyp(G.hov[0]-w[0],G.hov[1]-w[1])<2.2?[...G.hov]:null}}};
@@ -1103,6 +1139,7 @@ function finale(dt){const f=G.fin;f.t+=dt;const w=f.k==='victoria',src=w?null:[[
 function showEnd(){if(G.fin)G.fin.done=1;$('fb').hidden=true;$('end').hidden=false;$('end').classList.add('in')}
 /* Vuelta al inicio desde cualquier punto; si la partida sigue viva, queda guardada */
 function toMenu(){sfx('ui');save();for(const k of['end','pm','fb','mode','sel'])$(k).hidden=true;$('toasts').innerHTML='';G.fin=null;G.demo=true;G.pause=false;G.sel=G.rl=0;G.mode=null;app.classList.remove('ended','aiming','hassel');app.classList.add('title');$('menu').hidden=false;title();setTimeout(()=>{size();setZoom(PH.matches?1.6:2.4);demo()},30)}
+if(PH.matches&&window.top===window&&!navigator.standalone&&!matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches)$('inst').hidden=false;
 function title(){$('ct').hidden=!store.get('gc-save2');const b=+(store.get('gc-best')||0);$('bm2').hidden=!b;txt($('bm2'),`Tu mejor marca: ${b} puntos`)}
 $('em').onclick=$('pq').onclick=$('fm').onclick=toMenu;$('fa').onclick=()=>begin(G.diff);$('fr').onclick=showEnd;
 $('ea').onclick=()=>{$('end').hidden=true;begin(G.diff)};$('ev').onclick=()=>{$('end').hidden=true;$('fb').hidden=false};
@@ -1115,8 +1152,8 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.06,(t-lt)/1000
  if(!G.pause&&!S.over){G.acc+=dt*(G.demo?1:G.sp);let n=0;while(G.acc>=DT&&n++<7){step();G.acc-=DT;if(S.over)break}if(n>=7)G.acc=0}
  if(G.demo){pil+=dt;if(pil>1){pil=0;pilot();if(S.over||S.t>900)demo()}const[a,b]=demoCam();cam.x+=(a-cam.x)*dt*.4;cam.y+=(b-cam.y)*dt*.4}
  else{const v=420/cam.z*dt*1.4;let a=0,b=0;if(KEY.has('a')||KEY.has('arrowleft'))a--;if(KEY.has('d')||KEY.has('arrowright'))a++;if(KEY.has('w')||KEY.has('arrowup'))b--;if(KEY.has('s')||KEY.has('arrowdown'))b++;if(a||b){cam.tx=null;cam.x+=a*v;cam.y+=b*v;limit()}}
- if(G.fin&&!G.demo)finale(dt);fakes(dt);draw(G.pause?0.0001:dt,UIx);
- hudT+=dt;if(hudT>.2){hudT=0;if(!G.demo){hud();mini($('map'));const o=S.e.find(e=>e.ty==='obe');AU.bt=S.bt;const x=.14+S.dom[1]*.011+(o?.12+o.ch*.35:0)+S.bt*.5;AU.ten+=(x-AU.ten)*(x>AU.ten?.12:.03)}else AU.ten=.2;ambience()}
+ if(G.fin&&!G.demo)finale(dt);fakes(dt);draw(G.pause?0.0001:dt,UIx,dt);arrows(dt);
+ hudT+=dt;if(hudT>.2){hudT=0;if(!G.demo){hud();mini($('map'),waveAt());const o=S.e.find(e=>e.ty==='obe');AU.bt=S.bt;const x=.14+S.dom[1]*.011+(o?.12+o.ch*.35:0)+S.bt*.5;AU.ten+=(x-AU.ten)*(x>AU.ten?.12:.03)}else AU.ten=.2;ambience()}
  amb+=dt;if(amb>.05){amb=0;if(!G.pause)music();else if(AU.c)AU.next=AU.c.currentTime+.05}
  if(!document.hidden&&frames>90){slow+=((t-lt0>26?1:-.6)-slow*.01);lt0=t;if(slow>45&&QS>.55){QS*=.8;slow=0;size()}if(slow<-20)slow=-20}else lt0=t;
  svT+=dt;if(svT>15){svT=0;save()}}

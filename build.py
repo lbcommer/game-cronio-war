@@ -18,6 +18,10 @@ meta = """<!doctype html>
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Cronio">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
 <style>body{margin:0}[hidden]{display:none!important}</style>
 """
 (root / "index.html").write_text(meta + head + "\n</head>\n<body>" + body + "\n</body>\n</html>\n", encoding="utf-8")
