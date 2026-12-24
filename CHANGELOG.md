@@ -6,6 +6,7 @@ La primera versión de esta lista es la que se ve en la portada del juego: `buil
 
 - La táctica de tu ejército depende del nivel de tu IA. Con nivel 1 marcha junto y defiende en arco; con nivel 2 lleva los Titanes delante y deja detrás a Colosos y heridos.
 - Al dar una orden se ve el plan en el mapa: la ruta, los flancos o el arco de defensa.
+- «Iniciativa» se llama ahora «Auto», con otro icono. En el mapa se ve a dónde ha decidido ir el ejército. En el móvil, Auto, Replegar y EMP llevan su nombre debajo.
 - Los alienígenas aprenden las mismas tácticas con el tiempo, y el juego lo avisa. Destruir colmenas los retrasa.
 
 ## 1.1.1 (2026-12-24)

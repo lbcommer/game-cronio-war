@@ -206,7 +206,7 @@ function march(list,s){for(let i=0;i<list.length;i++){const o=list[i],us=tac(s)?
 /* Quien se adelanta frena, pero no más de 12 segundos por orden */
 function pace(u,o,dt){if(o.mc===undefined||u.w)return 99;const p=flow(o.mk)[cellOf(u.x,u.y)],q=p+lead(u,u.s);if(p<4||q>=o.mc)return 99;if(q<o.mc-2.5&&(u.hw||0)<12){u.hw=(u.hw||0)+dt;return o.ms*.45}return o.ms}
 /* Defensa en arco, de cara al enemigo; desde el nivel 2, heridos y artillería detrás, y esta junto a una torreta si la hay */
-function form(list,s){const tl=tac(s);for(let i=0;i<list.length;i++){const o=list[i],us=tl?squad(s,i):[];if(us.length<3||o.o==='atk'||o.o==='ret'||(o.o==='auto'&&o.go)){o.f=0;continue}
+function form(list,s){const tl=tac(s);for(let i=0;i<list.length;i++){const o=list[i],us=tl?squad(s,i):[];if(us.length<3||o.o==='atk'||o.o==='ret'||(o.o==='auto'&&o.go&&!o.em)){o.f=0;continue}
   const e=near(o.x,o.y,e=>e.s!==s&&!e.dead&&e.k==='u'&&UT[e.ty].dmg&&hyp(e.x-o.x,e.y-o.y)<16)||near(o.x,o.y,e=>e.s!==s&&!e.dead&&e.k==='b');if(!e){o.f=0;continue}
   const g=Math.atan2(e.y-o.y,e.x-o.x);if(o.a===undefined||Math.abs(Math.atan2(Math.sin(g-o.a),Math.cos(g-o.a)))>.5)o.a=g;
   const back=u=>tl>1?(u.ty==='col'||u.ty==='beh'?2:u.hp<u.mh*.55?1:0):0,t=tl>1&&near(o.x,o.y,b=>b.k==='b'&&b.s===s&&b.pr>=1&&(b.ty==='tor'||b.ty==='esp')&&hyp(b.x-o.x,b.y-o.y)<8),A=t?us.filter(u=>back(u)===2):[],F=us.filter(u=>!A.includes(u)).sort((a,b)=>back(a)-back(b)||a.id-b.id);

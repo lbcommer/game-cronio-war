@@ -30,7 +30,7 @@ Abre la página, entra en el menú de compartir del navegador y elige «Añadir 
 | Acercar | Rueda | Pellizcar |
 | Volver a la vista normal | Doble clic en el suelo | Doble toque en el suelo |
 | Mandar el ejército | Clic en el mapa | Tocar el mapa |
-| Iniciativa, replegar | Q, E | Botones |
+| Auto (el ejército decide solo), replegar | Q, E | Botones |
 | Bomba EMP | F | Botón |
 | Mandar un vehículo a un meteorito | Clic en el meteorito, y otra vez para cancelar | Tocar el meteorito, y otra vez para cancelar |
 | Subir de nivel un edificio | Clic en el edificio | Tocar el edificio |
