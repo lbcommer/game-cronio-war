@@ -1,0 +1,138 @@
+<title>Guerra del Cronio</title>
+<meta name="claude:search" content="Juego de estrategia 2D en tiempo real con gráficos vectoriales, en español, para un jugador contra la máquina. Se recoge un recurso llamado cronio en un mapa aleatorio, se levantan bases, torretas y fábricas, se dan órdenes a escuadrones de vehículos con IA y se destruyen las colmenas alienígenas. Hay contaminación morada, interferencias, meteoritos, bomba de estasis y máquina del tiempo. RTS de navegador, simulador de civilización y guerra.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#150d10;--p:#111926;--p2:#1f2c40;--p3:#2c3e58;--g:#101825e8;--bd:inset 0 0 0 1px rgba(160,200,240,.17);--lo:#0d131d;--ink:#eaf2f8;--mut:#a9bccd;--cy:#3fe0e6;--bl:#4fa8f5;--pu:#c56be0;--gr:#9bf24f;--or:#ffb43f;--re:#ff6d5c;--pf:'Saira',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:500 15px/1.35 'Saira',system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:var(--p2);border:0;border-radius:10px;min-height:44px;padding:6px 12px;cursor:pointer;box-shadow:var(--bd)}
+button:hover{background:var(--p3)}button:active{background:#17567f}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+button[aria-pressed=true]{background:linear-gradient(#2476b0,#17527e);box-shadow:inset 0 0 0 1px #6cc0ff}
+button:disabled{opacity:.5;cursor:default}
+canvas{display:block}
+#app{height:100%;display:flex;flex-direction:column}
+#top,#dock{background:var(--p);padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));position:relative;z-index:2}
+#top{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:8px 18px;align-items:center;padding-block:8px;box-shadow:0 1px 0 rgba(160,200,240,.16)}
+#res{display:flex;align-items:center;gap:8px;font:700 26px/1 'Saira',sans-serif;color:var(--cy);font-variant-numeric:tabular-nums}
+#res small{font:500 14px/1 'Saira',sans-serif;color:var(--mut)}
+.lab{display:flex;justify-content:space-between;gap:8px;font-size:13px;line-height:1.2;margin-bottom:4px;white-space:nowrap}
+.lab b{font-weight:600}.lab b:first-child{color:#8ccbff}.lab b:last-child{color:#e3a2f3}
+.track{height:9px;background:var(--lo);display:flex;justify-content:space-between;border-radius:6px;overflow:hidden}
+.track i{display:block;width:0;transition:width .4s}.h{background:linear-gradient(90deg,#2f83d8,#7cc4ff)}.a{background:linear-gradient(90deg,#e29af5,#8d3bab)}
+#maqs{display:grid;grid-template-columns:1fr 1fr;gap:12px}#maqs .track{height:9px}
+#btns{display:flex;gap:6px}#btns button{min-width:44px;padding:4px 8px;display:grid;place-items:center}
+#clk{font:600 19px/1 'Saira',sans-serif;align-self:center;padding-right:6px;font-variant-numeric:tabular-nums}
+#stage{flex:1;position:relative;overflow:hidden;background:var(--bg)}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#stage::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 50% 48%,transparent 58%,#05020a8c)}
+#stage.aim #cv{cursor:crosshair}
+#guide,#sel,#mode,#toasts{position:absolute;z-index:1}
+#guide{left:max(12px,env(safe-area-inset-left,0px));top:12px;width:min(300px,62vw);background:var(--g);padding:10px 12px;border-radius:14px;box-shadow:var(--bd)}
+#guide b{display:block;font:700 17px/1.15 'Saira',sans-serif;color:var(--cy);margin-bottom:3px}
+#guide button{min-height:44px;margin-top:6px;font-size:14px}
+#toasts{right:max(12px,env(safe-area-inset-right,0px));top:12px;width:min(300px,56vw);display:grid;gap:6px;justify-items:end}
+#toasts button{display:block;text-align:left;background:var(--g);font-size:14px;padding:8px 14px}
+#toasts .bad{background:#5b1f2bf5}#toasts .alien{background:#451a5cf5}#toasts .good{background:#0f5560f5}
+#mode{left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#0f5560f7;padding:6px 6px 6px 14px;border-radius:14px;box-shadow:var(--bd);max-width:calc(100% - 24px)}
+#sel{left:50%;bottom:12px;transform:translateX(-50%);width:min(440px,calc(100% - 24px));background:var(--g);padding:10px 12px;border-radius:14px;box-shadow:var(--bd)}
+#sel header{display:flex;justify-content:space-between;align-items:center;gap:8px}#sel h2{font:700 20px/1.1 'Saira',sans-serif;margin:0}
+#sel p{margin:2px 0 8px;color:var(--mut);font-size:14px}#sel .row{display:flex;gap:6px;flex-wrap:wrap}
+#dock{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;padding-top:10px;padding-bottom:max(10px,env(safe-area-inset-bottom,0px));box-shadow:0 -1px 0 rgba(160,200,240,.16)}
+#map{width:222px;height:148px;border-radius:12px;box-shadow:0 0 0 1px rgba(160,200,240,.35);touch-action:none;cursor:pointer}
+#tabs{display:flex;gap:4px;margin-bottom:6px}#tabs button{font-size:14px;padding:4px 14px}
+#cards{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.card{flex:1 0 112px;max-width:170px;min-height:94px;padding:6px 6px 8px;display:grid;justify-items:center;align-content:space-between;gap:2px;font-size:13px;line-height:1.1;text-align:center;position:relative}
+.card canvas{height:38px;width:auto;max-width:90px}.card b{font-weight:600}
+.card .c{color:var(--cy);font:700 17px/1 'Saira',sans-serif}.card.no .c{color:var(--re)}.card.no canvas{opacity:.55}
+.card .k{position:absolute;right:5px;top:5px;background:#1f7fe6;border-radius:9px;padding:1px 6px;font:700 14px/1.2 'Saira',sans-serif}
+.pips{display:flex;gap:3px}.pips i{width:12px;height:5px;border-radius:3px;background:var(--lo)}.pips i.on{background:var(--cy)}
+#army{width:316px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;align-content:start}
+#army button{padding:3px 4px;font-size:13px;line-height:1.15}
+#army .sq{grid-column:span 1;box-shadow:inset 0 3px 0 var(--c),var(--bd)}#army .sq span{display:block;color:var(--mut)}
+#stz{background:#1a5c74!important}#stz span{display:block;color:#c8f4ff}
+#tip{grid-column:1/-1;margin:0;font-size:14px;line-height:1.25;color:var(--mut);min-height:18px}
+.ov{position:absolute;inset:0;z-index:5;overflow:auto;display:grid;padding:20px max(5vw,16px,env(safe-area-inset-right,0px)) 20px max(5vw,16px,env(safe-area-inset-left,0px))}
+#menu{background:linear-gradient(90deg,#150d10f2 0,#150d10d9 44%,#150d1000 82%);align-content:center;justify-items:start}
+#menu>div{max-width:500px}
+h1{font:800 clamp(46px,8vw,84px)/.92 var(--pf);margin:0 0 14px;letter-spacing:-.02em;text-shadow:0 2px 24px #0a060899;color:#f2fcff}
+#menu p{font-size:17px;margin:0 0 16px;max-width:42ch}
+.seg{display:flex;gap:6px;margin-bottom:12px}.big{font:700 21px/1 'Saira',sans-serif;min-height:58px;padding:8px 26px;border-radius:14px;color:#04222a;background:linear-gradient(#7ff5f7,#27c6d2);box-shadow:none}.big:hover,.big:active{background:#8dfafb}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+details{margin-top:16px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--cy)}
+details ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px}
+#end,#trip{background:#0d0709cc;place-items:center}
+.box{width:min(480px,100%);background:var(--p);padding:22px;border-radius:20px;box-shadow:var(--bd)}
+.box h2{font:700 36px/1.05 var(--pf);margin:0 0 8px}.box p{margin:0 0 14px}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0 0 16px;font-variant-numeric:tabular-nums}dd{margin:0;text-align:right;font-weight:600}dl .tot{font:700 26px/1.1 'Saira',sans-serif;color:var(--cy);padding-top:8px}
+input[type=range]{width:100%;height:44px;accent-color:var(--cy);margin:0}
+.title #top,.title #dock,.title #guide,.title #toasts{display:none}
+#tabs .only{display:none}
+@media(max-width:1080px){#dock{grid-template-columns:auto minmax(0,1fr)}#map{width:180px;height:120px}#army{display:none;width:auto;grid-template-columns:repeat(4,minmax(0,1fr))}#tabs .only{display:block}.tarmy #army{display:grid}.tarmy #cards{display:none}.card{flex:0 0 104px}}
+#hm{display:none}#mk{color:#04222a;background:linear-gradient(#7ff5f7,#27c6d2);box-shadow:none;font-weight:700}
+@media(max-width:760px),(max-height:560px){
+#app{position:fixed;inset:0;--l:max(10px,env(safe-area-inset-left,0px));--r:max(10px,env(safe-area-inset-right,0px));--b:max(8px,env(safe-area-inset-bottom,0px));--t:env(safe-area-inset-top,0px)}
+#stage{position:absolute;inset:0}
+#top{position:absolute;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:5px 12px;padding:calc(var(--t) + 6px) var(--r) 18px var(--l);background:linear-gradient(#0b070c66,#0b070cd9 calc(var(--t) + 10px),#0b070cc4 calc(100% - 22px),#0b070c00);box-shadow:none;pointer-events:none}
+#top button{pointer-events:auto}
+#res{flex:1;font-size:23px;gap:6px;text-shadow:0 1px 0 #000}#ico{height:24px!important}.pm,.wd{display:none}
+#btns{gap:5px;align-items:center}#btns button{width:44px;padding:0;background:#1a2537d9}#clk{font-size:16px;padding-right:3px}
+.meter{order:2;display:flex;align-items:center;gap:7px;flex:1 0 100%}.meter .lab{display:contents}.meter .lab>*{margin:0;font-size:13px;line-height:1;text-shadow:0 1px 0 #000}.meter .track{order:1;flex:1;height:7px}.meter .lab>:last-child{order:2}
+#maqs{display:contents}#maqs .meter{order:3}.meter.none{display:none}
+#dock{position:absolute;left:0;right:0;bottom:0;display:block;padding:0 var(--r) var(--b) var(--l);background:none;box-shadow:none;pointer-events:none}
+#body2{pointer-events:auto;display:flex;flex-direction:column}
+#tabs{order:2;margin:0;gap:4px}#tabs button{flex:1;padding:3px 2px 5px;font-size:13px;line-height:1;min-height:48px;display:grid;justify-items:center;align-content:center;gap:3px}#tabs canvas{height:19px;width:auto}
+#cards,#army{order:1;margin-bottom:5px}#cards{gap:4px;padding:0}
+.card{flex:1 0 67px;max-width:none;min-height:76px;padding:5px 1px 6px;letter-spacing:-.02em}.card canvas{height:27px;max-width:60px}.card .c{font-size:15px}.pips i{width:9px;height:5px}
+#army{gap:4px}#tabs .only{display:grid}
+.shut #cards,.shut #army,.aiming #cards,.aiming #army{display:none!important}.aiming #tabs{visibility:hidden}
+#tip{display:none;order:0}.tipon:not(.shut):not(.aiming) #tip{display:block;position:absolute;left:var(--l);right:var(--r);bottom:calc(100% + 5px);border-radius:10px;background:var(--g);color:var(--ink);padding:6px 10px;font-size:13px;min-height:0}
+#mapw{position:absolute;right:var(--r);bottom:calc(100% + 7px);pointer-events:auto}.tipon:not(.shut):not(.aiming) #mapw{bottom:calc(100% + 50px)}#map{width:114px;height:76px;border-radius:10px}#tabs button,.card,#army button{background:#172234ea}#tabs button[aria-pressed=true],#army button[aria-pressed=true]{background:linear-gradient(#2476b0,#17527e)}
+#hm{display:grid;place-items:center;position:absolute;right:-2px;bottom:calc(100% + 8px);width:46px;padding:2px;background:#1a2537d9}#hm canvas{height:26px;width:auto}
+#guide{left:var(--l);right:calc(var(--r) + 124px);top:auto;bottom:calc(var(--dk) + 7px);width:auto;padding:7px 40px 8px 10px;font-size:13px;line-height:1.2;cursor:pointer}#guide b{font-size:14px;margin:0 0 1px}#guide br{display:none}#guide button{position:absolute;right:0;top:0;margin:0;width:44px;padding:0;background:none;box-shadow:none;font-size:0}#guide button::before{content:"×";font-size:22px}
+.tipon:not(.shut) #guide,.hassel #guide,.hassel #mapw,.aiming #guide{display:none}
+#toasts{top:calc(var(--tp) - 8px);left:var(--l);right:var(--r);width:auto;justify-items:center;gap:4px}#toasts button{font-size:13px;min-height:36px;padding:5px 12px 7px}
+#sel{bottom:calc(var(--dk) + 6px);left:var(--l);right:var(--r);width:auto;transform:none;padding:4px 6px 8px 10px}#sel h2{font-size:17px}#sel p{font-size:13px;margin:0 0 6px}#sel .row{gap:4px}#sel .row button{flex:1 1 auto;padding:4px 8px;font-size:14px}#sel .big{min-height:48px;font-size:17px}
+#mode{z-index:3;left:var(--l);right:var(--r);bottom:var(--b);transform:none;max-width:none;min-height:52px;padding:4px 4px 4px 12px;gap:6px;font-size:14px;line-height:1.15}#mode span{flex:1}
+.ov{padding:calc(var(--t) + 16px) var(--r) calc(var(--b) + 12px) var(--l)}#menu{padding-inline:max(16px,var(--l));background:linear-gradient(#150d1090,#150d10ee 40%)}#menu p{font-size:16px}.box{padding:16px}.box h2{font-size:30px}
+}
+@media(max-height:560px) and (min-width:600px){#body2{max-width:calc(100% - 128px)}#mapw{bottom:0!important;margin-bottom:var(--b)}#app:not(.shut) #guide{display:none}.meter{order:0!important}#btns{order:4}#sel,#mode{right:calc(var(--r) + 128px)}#toasts{right:auto;width:60%}#guide{right:auto;width:300px}#top{flex-wrap:nowrap}.meter{flex:1 1 90px}}
+</style>
+<div id="app" class="title">
+ <div id="top">
+  <div id="res"><canvas id="ico" width="22" height="24" style="height:28px;width:auto"></canvas><span id="rn">0</span><small><span id="rr">+0</span><span class="pm">/min</span></small></div>
+  <div class="meter" title="Terreno que domina cada bando"><div class="lab"><b><span class="wd">Humanos </span><span id="dh">0 %</span></b><b><span class="wd">Alienígenas </span><span id="da">0 %</span></b></div><div class="track"><i class="h" id="bh"></i><i class="a" id="ba"></i></div></div>
+  <div id="maqs"><div class="meter none" id="q0"><div class="lab"><b id="mhl">Tu máquina</b><span id="mhv">—</span></div><div class="track"><i class="h" id="mh"></i></div></div><div class="meter none" id="q1"><div class="lab"><b style="color:#e3a2f3">Su máquina</b><span id="mav">—</span></div><div class="track"><i class="a" id="ma"></i></div></div></div>
+  <div id="btns"><span id="clk">0:00</span><button id="bp" aria-label="Pausa" title="Pausa (espacio)"></button><button id="bs" title="Velocidad de juego">1x</button><button id="bm" title="Sonido (M)"></button></div>
+ </div>
+ <div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="guide" hidden><b id="gt"></b><span id="gd"></span><br><button id="gx" aria-label="Ocultar guía">Ocultar</button></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="mode" hidden><span id="mt"></span><button id="mk" hidden>Construir</button><button id="mx">Cancelar</button></div>
+  <div id="sel" hidden></div>
+  <div id="menu" class="ov"><div>
+   <h1>Guerra del Cronio</h1>
+   <p>Una colmena ha aterrizado y está devorando el planeta. Recoge cronio, levanta tu ejército y destrúyela antes de que termine su máquina del tiempo y te borre del pasado.</p>
+   <div class="seg" id="df" role="group" aria-label="Dificultad"></div>
+   <div class="acts"><button class="big" id="go">Empezar partida</button><button id="ct" hidden>Continuar la guardada</button></div>
+   <details><summary>Cómo se juega</summary><ul>
+    <li>Los recolectores trabajan solos. Tú decides qué construir, qué fabricar y a dónde va cada escuadrón.</li>
+    <li>La mancha morada es contaminación: ahí no puedes recoger ni construir. Se retira al destruir colmenas o al poner antenas y bases cerca.</li>
+    <li>Con interferencia ves mal, aparecen enemigos falsos y tus disparos fallan más. Las antenas limpian la señal.</li>
+    <li>La máquina del tiempo devuelve el mapa al pasado. Conservas mejoras, cronio y los vehículos que estén a su lado.</li>
+    <li>La bomba de estasis congela todo durante 11 segundos, también el obelisco enemigo.</li>
+    <li>Móvil: arrastra para moverte, pellizca para acercar y mantén pulsado el mapa para mandar allí al escuadrón. Toca una pestaña para abrirla y otra vez para cerrarla.</li>
+    <li>Ratón: arrastra para mover el mapa, rueda para acercar, clic derecho para mandar el escuadrón. Teclado: WASD, 1 a 3 escuadrón, Q atacar, E defender, F estasis, espacio pausa.</li>
+   </ul></details></div></div>
+  <div id="trip" class="ov" hidden><div class="box"><h2>Viajar al pasado</h2><p id="tx"></p><input type="range" id="tr" min="0" max="10" step="1" aria-label="Momento al que volver"><dl id="tl"></dl><div class="acts"><button class="big" id="tg">Activar la máquina</button><button id="tc">Todavía no</button></div></div></div>
+  <div id="end" class="ov" hidden><div class="box"><h2 id="eh"></h2><p id="ep"></p><dl id="el"></dl><div class="acts"><button class="big" id="ea">Jugar otra vez</button><button id="ev">Ver el mapa</button></div></div></div>
+ </div>
+ <div id="dock"><div id="mapw"><canvas id="map" width="288" height="192" aria-label="Minimapa"></canvas><button id="hm" aria-label="Volver a mi base"></button></div>
+  <div id="body2"><div id="tabs"></div><div id="cards"></div></div><div id="army"></div><p id="tip"></p></div>
+</div>
+<script>{
+/*JS*/
+}</script>
