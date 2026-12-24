@@ -32,16 +32,19 @@ function icon(w,h,f){const q=6,c=mk(w*q,h*q),x=c.getContext('2d');x.scale(q,q);f
 const spIcon=(...l)=>icon(80,90,x=>{for(const[n,dx,dy,a]of l){x.save();x.translate(40+(dx||0),50+(dy||0));if(a)x.rotate(a);SP[n].f(x);x.restore()}});
 function icons(){ICO.rec=spIcon(['rec0'],['tank',-.4,0]);for(const k of['lin','tit','col'])ICO[k]=spIcon([k+'0'],[k+'_t']);ICO.base=spIcon(['base1']);ICO.fab=spIcon(['fab1']);ICO.tor=spIcon(['tor1'],['tit_t',0,-5,-.5]);ICO.ant=spIcon(['ant']);ICO.dat=spIcon(['dat'],['orb',0,-27]);ICO.x=spIcon(['n12']);
  const cp=(s,h)=>{const c=mk(Math.round(s.width*h/s.height),h),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(s,0,0,c.width,h);return c};$('hm').append(cp(ICO.base,84));{const s=cp(ICO.x,84),i=$('ico');i.width=s.width;i.height=84;i.getContext('2d').drawImage(s,0,0)}
- ICO.ai=icon(24,24,c=>{for(const i of[8,12,16]){ln(c,[i,2,i,22],'#ffc04a',1.3);ln(c,[2,i,22,i],'#ffc04a',1.3)}rr(c,4.5,4.5,15,15,3,lg(c,4,4,20,20,'#5d7694','#22314a'));rr(c,8,8,8,8,2,lg(c,8,8,16,16,'#d9ffff','#1db0c8'))});}
+ ICO.ia=ICO.ai=icon(24,24,c=>{for(const i of[8,12,16]){ln(c,[i,2,i,22],'#ffc04a',1.3);ln(c,[2,i,22,i],'#ffc04a',1.3)}rr(c,4.5,4.5,15,15,3,lg(c,4,4,20,20,'#5d7694','#22314a'));rr(c,8,8,8,8,2,lg(c,8,8,16,16,'#d9ffff','#1db0c8'))});}
 
 const TABS={con:'Construir',uni:'Vehículos',ia:'IA'},TI={con:'fab',uni:'tit',ia:'ai'},LIST={con:['base','fab','tor','ant','dat'],uni:['rec','lin','tit','col']};
 function tabs(){$('tabs').innerHTML=Object.entries(TABS).map(([k,n])=>`<button id="t-${k}" aria-pressed="${G.tab===k&&!(PH.matches&&G.shut)}"><span>${n}</span></button>`).join('');for(const k in TABS){const b=$('t-'+k);b.onclick=()=>{sfx('ui');openTab(k,PH.matches&&!G.shut&&G.tab===k)};if(PH.matches){const s=ICO[TI[k]],i=mk(s.width,s.height);i.getContext('2d').drawImage(s,0,0);b.prepend(i)}}}
 function openTab(k,shut){G.tab=k;G.shut=!!shut;app.classList.toggle('shut',G.shut);if(!shut&&PH.matches){G.sel=G.rl=0;panel()}tip();tabs();cards()}
 function relayout(){if(S&&!G.demo)openTab(G.tab,PH.matches&&G.shut)}
-function pads(){const t=$('top').offsetHeight,d=$('dock').offsetHeight;PAD.t=t;PAD.b=d;app.style.setProperty('--tp',t+'px');app.style.setProperty('--dk',d+'px')}
-function cards(){const L=LIST[G.tab],box=$('cards');box.innerHTML='';G.isig='';if(!L){iaCard();return}for(const k of L){const D=BT[k]||UT[k],b=document.createElement('button');b.className='card';b.id='c-'+k;const i=mk(ICO[k].width,ICO[k].height);i.getContext('2d').drawImage(ICO[k],0,0);b.append(i);b.insertAdjacentHTML('beforeend',`<b>${PH.matches&&k==='dat'?'IA':D.n}</b><span class="c"></span>`);
+function pads(){const t=$('top').offsetHeight,d=$('dock').offsetHeight;PAD.t=t;PAD.b=d;app.style.setProperty('--tp',t+'px');const k=stage.getBoundingClientRect().bottom-$('body2').getBoundingClientRect().top;if(!PH.matches)PAD.b=k;app.style.setProperty('--dk',d+'px');app.style.setProperty('--bk',k+'px')}
+const BAR=['base','fab','tor','ant','dat','|','rec','lin','tit','col','|','ia'],shown=()=>PH.matches?LIST[G.tab]:BAR;
+function cards(){const L=shown(),box=$('cards');box.innerHTML='';G.isig='';if(!L){iaCard();return}for(const k of L){if(k==='|'){box.insertAdjacentHTML('beforeend','<i class="sep"></i>');continue}const D=BT[k]||UT[k]||{n:'IA'},b=document.createElement('button');b.className='card';b.id='c-'+k;const i=mk(ICO[k].width,ICO[k].height);i.getContext('2d').drawImage(ICO[k],0,0);b.append(i);b.insertAdjacentHTML('beforeend',`<b>${k==='dat'?(innerWidth<800?'IA':'Datacenter'):D.n}</b><span class="c"></span>`);
   b.onclick=()=>card(k);b.onpointerenter=e=>{if(e.pointerType==='mouse')tip(k)};b.onpointerleave=e=>{if(e.pointerType==='mouse')tip()};box.append(b)}hud(true)}
-function tip(k){G.tip=k;app.classList.toggle('tipon',!!k);const D=k&&(BT[k]||UT[k]);txt($('tip'),D?D.d:defTip())}
+const iaFx=L=>{const p=v=>Math.round(v)+'\u00a0%';return`Ataque +${p(15*L)}, blindaje ${p(10.5*L)}, extracción +${p(20*L)}, fábricas +${p(12*L)}.`};
+const iaTip=()=>!dats()?'Tu IA está apagada. Construye un datacenter para encenderla.':iaCost()===null?'Tu IA es AGI, el nivel máximo. '+iaFx(4):S.tr>0?`Entrenando ${IA[S.ia+1].n}. Más datacenters entrenan más rápido.`:`Entrenar a nivel ${S.ia+1}, ${IA[S.ia+1].n}. ${iaFx(S.ia+1)}`;
+function tip(k){G.tip=k;app.classList.toggle('tipon',!!k);const D=k&&(BT[k]||UT[k]);txt($('tip'),k==='ia'?iaTip():D?D.d:defTip())}
 const defTip=()=>'Toca o haz clic en el mapa y tu ejército va hacia allí. Si hay enemigos, atacan.';
 /* Pestaña IA: un nivel, un botón */
 function iaCard(){const L=iaLv(),c=iaCost(),n=dats(),b=count('dat'),sig=[L,S.ia,c,n,b,S.tr>0,c!==null&&S.res[0]>=c].join();if(sig!==G.isig){G.isig=sig;const p=v=>Math.round(v)+'\u00a0%';
@@ -49,10 +52,10 @@ function iaCard(){const L=iaLv(),c=iaCost(),n=dats(),b=count('dat'),sig=[L,S.ia,
  const e=$('iab');if(!n){e.textContent=b?'Datacenter en obras':`Construir datacenter (${BT.dat.cost})`;e.disabled=!!b;e.onclick=()=>card('dat')}else if(c===null){e.textContent='Nivel máximo';e.disabled=true}else if(S.tr>0){e.disabled=true}else{e.textContent=`Entrenar: ${IA[S.ia+1].n} (${c||'gratis'})`;e.classList.toggle('no',S.res[0]<c);e.onclick=doTrain}}
  if(S.tr>0&&n)txt($('iab'),`Entrenando ${IA[S.ia+1].n}: ${Math.floor(S.tr*100)} %`)}
 function doTrain(){audioOn();const e=trainIA();if(e)no(e);hud(true)}
-function card(k){audioOn();tip(k);if(BT[k]){if(S.res[0]<BT[k].cost)return no('Te falta cronio');setMode({k:'build',ty:k});return}
+function card(k){audioOn();tip(k);if(k==='ia'){if(dats()){const e=trainIA();if(e)no(e);hud(true)}else if(count('dat'))no('El datacenter está en obras');else card('dat');return}if(BT[k]){if(S.res[0]<BT[k].cost)return no('Te falta cronio');setMode({k:'build',ty:k});return}
  if(UT[k]){const e=train(k);if(e)no(e);else sfx('ui');hud(true)}}
 function no(t){sfx('no');toast(t,'',null,null,2200)}
-function setMode(m){G.mode=m;G.sel=G.rl=0;stage.classList.toggle('aim',!!m);app.classList.toggle('aiming',!!m);const gh=m&&m.k==='build'&&G.touch;$('mk').hidden=!gh;if(gh){tip();ghost(m.ty)}else if(G.touch)G.hov=null;$('mode').hidden=!m;if(m)txt($('mt'),m.k==='build'?`Toca dónde poner: ${BT[m.ty].n}`:'Toca dónde lanzar la bomba EMP');panel()}
+function setMode(m){G.mode=m;G.sel=G.rl=0;stage.classList.toggle('aim',!!m);app.classList.toggle('aiming',!!m);const gh=m&&m.k==='build'&&G.touch;$('mk').hidden=!gh;if(gh){tip();ghost(m.ty)}else if(G.touch)G.hov=null;$('mode').hidden=!m;if(m)txt($('mt'),m.k==='build'?`Elige dónde poner: ${BT[m.ty].n}`:'Elige dónde lanzar la bomba EMP');panel()}
 $('mx').onclick=()=>setMode(null);
 /* En táctil el edificio aparece ya colocado: se arrastra o se toca otro sitio, y se confirma */
 function ghost(ty){const c=[cam.x/T,cam.y/T],find=(o,R)=>{for(let r=0;r<=R;r+=.7)for(let i=0,n=Math.max(1,r*6|0);i<n;i++){const a=i/n*TAU,x=o[0]+Math.cos(a)*r,y=o[1]+Math.sin(a)*r;if(!canPlace(ty,x,y))return[x,y]}return null};
@@ -85,8 +88,8 @@ function panel(){const p=$('sel'),b=ID.get(G.sel);const rl=!G.mode&&G.rl&&S.rel.
 
 /* Guía */
 const GUIDE=[
- ['Pon más recolectores','En Vehículos, fabrica dos recolectores. Más cronio, más de todo.',()=>count('rec')>=5||S.e.some(e=>e.ty==='base'&&e.q.length>1),'uni'],
- ['Levanta una fábrica','En Construir, elige Fábrica y colócala cerca de tu base.',()=>count('fab')>0,'con'],
+ ['Pon más recolectores','Fabrica dos recolectores más. Más cronio, más de todo.',()=>count('rec')>=5||S.e.some(e=>e.ty==='base'&&e.q.length>1),'uni'],
+ ['Levanta una fábrica','Elige Fábrica y colócala cerca de tu base.',()=>count('fab')>0,'con'],
  ['Mueve a tus tropas','Toca cualquier punto libre del mapa y tus vehículos van hacia allí.',()=>S.st.cmd>0],
  ['Abre un meteorito antiguo','Hay varios enterrados con sorpresas dentro. Toca aquí para ver el más cercano.',()=>(S.st.op||0)>0||!S.rel.length,'rel'],
  ['Prepara la defensa','Pon una torreta hacia el lado enemigo. El primer ataque no tarda.',()=>count('tor')>0,'con'],
@@ -95,16 +98,16 @@ const GUIDE=[
  ['Al ataque','Reúne 10 vehículos y toca una colmena para atacarla.',()=>S.st.hives>0,'uni']];
 function guide(){if(!G.guide||G.demo||S.over||G.gi>=GUIDE.length){$('guide').hidden=true;return}while(G.gi<GUIDE.length&&GUIDE[G.gi][2]())G.gi++;if(G.gi>=GUIDE.length){$('guide').hidden=true;return}$('guide').hidden=false;txt($('gt'),GUIDE[G.gi][0]);txt($('gd'),GUIDE[G.gi][1])}
 $('gx').onclick=e=>{e.stopPropagation();G.guide=false;guide()};
-$('guide').onclick=()=>{const g=GUIDE[G.gi];if(!g||!g[3])return;if(g[3]!=='rel')return openTab(g[3]);const h=home(0,MAP.A.x,MAP.A.y),q=h&&S.rel.map(r=>[hyp(r.x-h.x,r.y-h.y),r]).sort((a,b)=>a[0]-b[0])[0];if(q){if(PH.matches)openTab(G.tab,true);goTo(q[1].x,q[1].y);G.sel=0;G.rl=q[1].id;panel()}};
+$('guide').onclick=()=>{const g=GUIDE[G.gi];if(!g||!g[3])return;if(g[3]!=='rel'){if(PH.matches)openTab(g[3]);else if(g[3]==='ia')card('dat');return}const h=home(0,MAP.A.x,MAP.A.y),q=h&&S.rel.map(r=>[hyp(r.x-h.x,r.y-h.y),r]).sort((a,b)=>a[0]-b[0])[0];if(q){if(PH.matches)openTab(G.tab,true);goTo(q[1].x,q[1].y);G.sel=0;G.rl=q[1].id;panel()}};
 
 /* HUD */
 function hud(force){if(G.demo&&!force)return;txt($('rn'),Math.floor(S.res[0]));G.gain.push([S.st.played,S.st.got]);while(G.gain.length>2&&S.st.played-G.gain[0][0]>30)G.gain.shift();const a=G.gain[0],dt=S.st.played-a[0];txt($('rr'),`+${dt>3?Math.max(0,Math.round((S.st.got-a[1])/dt*60)):0}`);
  txt($('dh'),`${Math.round(S.dom[0])} %`);txt($('da'),`${Math.round(S.dom[1])} %`);$('bh').style.width=S.dom[0]+'%';$('ba').style.width=S.dom[1]+'%';
  const o=S.e.find(e=>e.ty==='obe'),L=iaLv();$('q0').classList.toggle('none',!S.ia);$('q1').classList.toggle('none',!o);txt($('mhv'),!S.ia?'—':!L?'apagada':S.tr>0?`${Math.floor(S.tr*100)} %`:IA[L].n);$('mh').style.width=(L?(L+(S.tr||0))*25:0)+'%';txt($('mav'),!o?'—':o.pr<1?'en obras':Math.floor(o.ch*100)+' %');$('ma').style.width=(o?o.ch*100:0)+'%';$('mav').style.color=o&&o.ch>.6?'var(--re)':'';
  txt($('clk'),mmss(S.t));
- for(const k of LIST[G.tab]||[]){const b=$('c-'+k);if(!b)continue;const c=(BT[k]||UT[k]).cost;b.classList.toggle('no',S.res[0]<c);txt(b.querySelector('.c'),c);
+ for(const k of shown()||[]){const b=$('c-'+k);if(!b)continue;if(k==='ia'){const L=iaLv(),c=iaCost(),n=dats(),t=S.tr>0&&n;txt(b.querySelector('b'),L?`IA ${L}`:'IA');txt(b.querySelector('.c'),!n?'—':c===null?'AGI':t?Math.floor(S.tr*100)+' %':c||'gratis');b.classList.toggle('no',!!n&&!t&&c!==null&&S.res[0]<c);if(G.tip==='ia')txt($('tip'),iaTip());continue}const c=(BT[k]||UT[k]).cost;b.classList.toggle('no',S.res[0]<c);txt(b.querySelector('.c'),c);
   if(UT[k]){let n=0;for(const e of S.e)if(e.q&&!e.s)for(const q of e.q)if(q===k)n++;let z=b.querySelector('.k');if(n){if(!z){z=document.createElement('span');z.className='k';b.append(z)}txt(z,n)}else if(z)z.remove()}}
- if(G.tab==='ia')iaCard();const n=team().length;txt($('arm'),`Ejército: ${n} ${n===1?'vehículo':'vehículos'}, ${ON[S.sq[0].o]}`);if($('t-uni'))txt($('t-uni').querySelector('span'),`Vehículos ${n}`);for(const k of['auto','ret'])$('o-'+k).setAttribute('aria-pressed',S.sq[0].o===k);
+ if(PH.matches&&G.tab==='ia')iaCard();const n=team().length;txt($('arm'),`${n} ${n===1?'vehículo':'vehículos'}, ${ON[S.sq[0].o]}`);if($('t-uni'))txt($('t-uni').querySelector('span'),`Vehículos ${n}`);for(const k of['auto','ret'])$('o-'+k).setAttribute('aria-pressed',S.sq[0].o===k);
  txt($('stz').querySelector('span'),S.fst>0?'gratis':S.scd>0?Math.ceil(S.scd)+' s':'120');ghostUI();if(!G.tip)txt($('tip'),defTip());panel();guide()}
 const SVG0='<svg width="20" height="16"><path fill="#eaf2f8" d="M1 5h4l5-4v14l-5-4H1z"/><path fill="none" stroke="#eaf2f8" stroke-width="2" d="';
 const PI={s:SVG0+'M13 5q2 3 0 6M16 2q4 6 0 12"/></svg>',n:SVG0+'M13 5l6 6M19 5l-6 6"/></svg>',p:'<svg width="16" height="16"><path fill="#eaf2f8" d="M2 1h4v14H2zM10 1h4v14h-4z"/></svg>',r:'<svg width="16" height="16"><path fill="#eaf2f8" d="M3 1h3v2h3v2h3v2h2v2h-2v2H9v2H6v2H3z"/></svg>'};
@@ -142,11 +145,12 @@ const UIx={fakes:G.fakes,over(x,X,Y){if(G.demo)return;const m=G.mode,h=G.hov;
 function fakes(dt){for(const f of G.fakes){f.t-=dt;f.x+=Math.cos(f.a)*1.4*dt;f.y+=Math.sin(f.a)*1.4*dt}G.fakes=UIx.fakes=G.fakes.filter(f=>f.t>0&&itS[cellOf(f.x,f.y)]>.3);if(G.fakes.length<9&&Math.random()<dt*5){const x=cam.x/T+(Math.random()-.5)*vw/cam.z/T,y=cam.y/T+(Math.random()-.5)*vh/cam.z/T;if(x>0&&y>0&&x<W&&y<H&&!blocked(x,y)&&itS[cellOf(x,y)]>.45){const m=2+Math.random()*3;G.fakes.push({x,y,a:Math.random()*TAU,t:m,m,ty:['ras','ace','ace','beh'][Math.random()*4|0]})}}}
 
 /* Partida */
-function begin(d){store.set('gc-diff',d);newGame(d);paintTerrain();enter();cam.x=MAP.A.x*T;cam.y=MAP.A.y*T;G.gi=0;G.guide=true;toast('Aterrizaje enemigo confirmado al otro lado del mapa','alien',MAP.B.x,MAP.B.y,9000);save()}
-function enter(){G.demo=false;G.sel=G.rl=0;G.mode=null;G.gain=[];parts=[];itS.set(itf);app.classList.remove('title');$('menu').hidden=true;$('end').hidden=true;$('mode').hidden=true;$('toasts').innerHTML='';size();setZoom(PH.matches?4/3:2.2);limit();setPause(false);armyUI();G.shut=PH.matches;relayout();pads();hud(true)}
+function begin(d){store.set('gc-diff',d);newGame(d);paintTerrain();enter();cam.x=MAP.A.x*T;cam.y=MAP.A.y*T;edge();G.gi=0;G.guide=true;toast('Aterrizaje enemigo confirmado al otro lado del mapa','alien',MAP.B.x,MAP.B.y,9000);save()}
+const edge=()=>{const a=vw/2/cam.z;if(vw>799&&a*2<WW)cam.x=clamp(cam.x,a,WW-a)};
+function enter(){G.demo=false;G.sel=G.rl=0;G.mode=null;G.gain=[];parts=[];itS.set(itf);app.classList.remove('title');$('menu').hidden=true;$('end').hidden=true;$('mode').hidden=true;$('toasts').innerHTML='';size();setZoom(vw<800||vh<561?4/3:1.6);limit();setPause(false);armyUI();G.shut=PH.matches;relayout();pads();hud(true)}
 const saved=()=>JSON.stringify({j:pack(),f:enc(infl),gi:G.gi,g:G.guide});
 function save(){if(!G.demo&&!S.over)store.set('gc-save2',saved())}
-function resume(o){const h={j:o.j,f:o.f},p=JSON.parse(o.j);MAP=genMap(p.seed);if(p.v!==2)throw 0;flows.clear();unpack(h);spread(.001);paintTerrain();enter();G.gi=o.gi||0;G.guide=o.g!==false;const b=home(0,MAP.A.x,MAP.A.y);if(b){cam.x=b.x*T;cam.y=b.y*T}limit();hud(true)}
+function resume(o){const h={j:o.j,f:o.f},p=JSON.parse(o.j);MAP=genMap(p.seed);if(p.v!==2)throw 0;flows.clear();unpack(h);spread(.001);paintTerrain();enter();G.gi=o.gi||0;G.guide=o.g!==false;const b=home(0,MAP.A.x,MAP.A.y);if(b){cam.x=b.x*T;cam.y=b.y*T;edge()}limit();hud(true)}
 function finish(k){store.del('gc-save2');const s=S.st,D=DIFF[S.diff],w=k==='victoria',base=w?6000:0,hv=s.hives*600,tm=w?Math.max(0,3000-Math.round(s.played*2)):0,il=S.ia*300,kl=s.kills*10,rl=(s.op||0)*100,tot=Math.max(0,Math.round((base+hv+tm+kl+rl+il)*D.pts)),best=+(store.get('gc-best')||0);if(tot>best)store.set('gc-best',tot);
  txt($('eh'),w?'Planeta recuperado':k==='control'?'Tus máquinas ya no te obedecen':'Base destruida');txt($('ep'),w?'No queda ninguna colmena. La mancha se retira y el cronio vuelve a ser tuyo.':k==='control'?'La mente colmena despertó y tomó el control de tu ejército. La próxima vez, destrúyela a tiempo o congélala con una EMP.':'Has perdido tu última base. Prueba a poner torretas antes y a fundar una segunda base pronto.');
  $('el').innerHTML=[['Tiempo de juego',mmss(s.played),tm],['Colmenas destruidas',s.hives,hv],['Enemigos abatidos',s.kills,kl],['Meteoritos abiertos',s.op||0,rl],['Nivel de IA',S.ia?IA[S.ia].n:'sin IA',il],...(w?[['Victoria','',base]]:[]),[`Dificultad ${D.n.toLowerCase()}`,'','×'+String(D.pts).replace('.',',')]].map(([a,b,c])=>`<dt>${a}${b!==''?`: ${b}`:''}</dt><dd>${typeof c==='number'?(c>0?'+':'')+c:c}</dd>`).join('')+`<dt class="tot">Puntuación</dt><dd class="tot">${tot}</dd><dt>Tu mejor marca</dt><dd>${Math.max(best,tot)}</dd>`;
@@ -171,7 +175,7 @@ function demo(){G.quiet=true;let sd=22+demoArt++*50;while(genMap(sd).A.x<50)sd++
 function demoCam(){const A=MAP.A,l=S.al&&S.t-S.al.t<9&&hyp(S.al.x-A.x,S.al.y-A.y)<14?S.al:A,w=vw>760;return[((A.x*2+l.x)/3+Math.sin(S.t*.07)*1.2-(w?vw/cam.z/T*.19:0))*T,((A.y*2+l.y)/3+Math.cos(S.t*.05)+(w?0:vh/cam.z/T*.24))*T]}
 function boot(data){initArt();icons();G.diff=DIFF[store.get('gc-diff')]?store.get('gc-diff'):'normal';diffs();setPause(false);size();setZoom(PH.matches?1.6:2.4);setSnd(store.get('gc-snd')!=='0');
  let ok=0;if(data&&data.j)try{resume(data);ok=1}catch(e){}if(!ok){demo();$('ct').hidden=!store.get('gc-save2')}
- new ResizeObserver(()=>{size();limit()}).observe(stage);{const ro=new ResizeObserver(pads);ro.observe($('dock'));ro.observe($('top'))}PH.addEventListener('change',relayout);matchMedia('(max-width:1080px)').addEventListener('change',relayout);requestAnimationFrame(frame)}
+ new ResizeObserver(()=>{size();limit()}).observe(stage);{const ro=new ResizeObserver(pads);ro.observe($('dock'));ro.observe($('body2'));ro.observe($('top'))}PH.addEventListener('change',relayout);requestAnimationFrame(frame)}
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>!G.demo&&S&&!S.over?JSON.parse(saved()):{});
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);

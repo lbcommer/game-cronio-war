@@ -69,9 +69,9 @@ details ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px}
 dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0 0 16px;font-variant-numeric:tabular-nums}dd{margin:0;text-align:right;font-weight:600}dl .tot{font:700 26px/1.1 'Saira',sans-serif;color:var(--cy);padding-top:8px}
 input[type=range]{width:100%;height:44px;accent-color:var(--cy);margin:0}
 .title #top,.title #dock,.title #guide,.title #toasts{display:none}
-@media(max-width:1080px){#map{width:180px;height:120px}#army{width:190px;grid-template-columns:1fr 1fr}#stz{grid-column:1/-1}.card{flex:1 0 84px}}
 #hm{display:none}#mk{color:#04222a;background:linear-gradient(#7ff5f7,#27c6d2);box-shadow:none;font-weight:700}
-@media(max-width:760px),(max-height:560px){
+/* El mapa ocupa toda la pantalla y los controles flotan encima */
+@media all{
 #app{position:fixed;inset:0;--l:max(10px,env(safe-area-inset-left,0px));--r:max(10px,env(safe-area-inset-right,0px));--b:max(8px,env(safe-area-inset-bottom,0px));--t:env(safe-area-inset-top,0px)}
 #stage{position:absolute;inset:0}
 #top{position:absolute;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:5px 12px;padding:calc(var(--t) + 6px) var(--r) 18px var(--l);background:linear-gradient(#0b070c66,#0b070cd9 calc(var(--t) + 10px),#0b070cc4 calc(100% - 22px),#0b070c00);box-shadow:none;pointer-events:none}
@@ -98,6 +98,26 @@ input[type=range]{width:100%;height:44px;accent-color:var(--cy);margin:0}
 .ov{padding:calc(var(--t) + 16px) var(--r) calc(var(--b) + 12px) var(--l)}#menu{padding-inline:max(16px,var(--l));background:linear-gradient(#150d1090,#150d10ee 40%)}#menu p{font-size:16px}.box{padding:16px}.box h2{font-size:30px}
 }
 @media(max-height:560px) and (min-width:600px){#body2{max-width:calc(100% - 128px)}#mapw{bottom:0!important;margin-bottom:var(--b)}#app:not(.shut) #guide{display:none}#army{right:auto;width:290px}.meter{order:0!important}#btns{order:4}#sel,#mode{right:calc(var(--r) + 128px)}#toasts{right:auto;width:60%}#guide{right:auto;width:300px}#top{flex-wrap:nowrap}.meter{flex:1 1 90px}}
+/* Pantallas grandes: una sola barra, sin pestañas */
+@media(min-width:800px) and (min-height:561px){
+#top{flex-wrap:nowrap;gap:8px 22px;padding-top:8px}#res{flex:none;font-size:25px}.pm{display:inline}.meter{order:0!important;flex:1 1 90px;max-width:360px}#btns{order:4;margin-left:auto}
+#tabs{display:none}#body2{width:785px;max-width:100%;margin-inline:auto}#cards{margin:0;gap:5px;overflow:visible}.sep{flex:none;width:9px}
+.card{flex:1 1 60px;min-height:74px;padding:6px 2px 7px;letter-spacing:-.01em}.card canvas{height:29px}#c-ia{background:#143f58ee}
+.shut #cards,.aiming #cards{display:flex!important}.aiming #army,.hassel #army{display:grid!important}#app:not(.shut) #guide,.hassel #guide,.hassel #mapw,.aiming #guide{display:block}
+#army{width:276px;right:auto}#army button{min-height:48px;font-size:14px}.tipon:not(.shut):not(.aiming) #mapw,.tipon:not(.shut):not(.aiming) #army{bottom:calc(100% + 7px)}
+.tipon:not(.shut):not(.aiming) #tip{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:min(400px,40vw);bottom:calc(var(--bk) + 8px);font-size:14px;text-align:center;padding:8px 14px}
+#map{width:189px;height:126px}
+#guide{left:var(--l);right:auto;bottom:auto;top:calc(var(--tp) - 8px);width:270px;font-size:14px;padding:9px 42px 10px 12px}#guide b{font-size:15px}
+#toasts{left:auto;right:var(--r);width:330px;justify-items:end}#toasts button{font-size:14px}
+#sel,#mode{left:50%;right:auto;transform:translateX(-50%);bottom:calc(var(--bk) + 10px)}#sel{width:440px;padding:8px 10px 10px 12px}#mode{width:max-content;max-width:calc(100% - 24px);font-size:15px}
+.ov{padding:20px max(5vw,16px)}#menu{background:linear-gradient(90deg,#150d10f2 0,#150d10d9 44%,#150d1000 82%)}#menu p{font-size:17px}.box{padding:22px}.box h2{font-size:36px}
+}
+@media(min-width:1270px) and (min-height:561px){
+#dock{display:flex;align-items:flex-end;gap:14px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}#mapw,.tipon:not(.shut):not(.aiming) #mapw{position:relative;right:auto;bottom:auto;flex:none}#hm{right:auto;left:0}
+.wd{display:inline}#body2{margin-inline:auto;flex:0 1 790px}#army,.tipon:not(.shut):not(.aiming) #army{position:static;flex:none;width:252px}
+#arm{display:block;justify-self:end;margin:0;font-size:13px;line-height:1.2;color:var(--ink);background:var(--g);border-radius:9px;padding:5px 10px}#army button{min-height:52px}
+.tipon:not(.shut):not(.aiming) #tip{max-width:560px}
+}
 </style>
 <div id="app" class="title">
  <div id="top">

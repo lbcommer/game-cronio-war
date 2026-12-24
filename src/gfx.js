@@ -161,16 +161,16 @@ const paintCon=()=>fields(true);
 /* ---------- Escena ---------- */
 const cv=document.getElementById('cv'),cx=cv.getContext('2d',{alpha:false});
 let gb=mk(8,8),gx=gb.getContext('2d'),vw=0,vh=0,dpr=1,QS=1,frames=0,slow=0;
-const PH=matchMedia('(max-width:760px),(max-height:560px)'),PAD={t:0,b:0};
+const PH=matchMedia("(max-width:799px),(max-height:560px)"),PAD={t:0,b:0};
 const cam={x:0,y:0,z:2,tx:null,ty:null};
 const CALM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let parts=[],rings=[],floats=[],shake=0,flash=0,now=0,itS=new Float32Array(N),fT=0;
 function size(){const r=cv.getBoundingClientRect();vw=r.width;vh=r.height;dpr=Math.min(3,Math.max(1,devicePixelRatio||1))*QS;dpr=Math.min(dpr,Math.sqrt(4.4e6/Math.max(1,vw*vh)));cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);gb.width=cv.width>>1;gb.height=cv.height>>1;pickQ(true)}
 const alloc=()=>{};
 function pickQ(f){const k=cam.z*dpr,q=[1.5,2.2,3,4,5,6.5,9,13].find(v=>v>=k*.96)||13;if(q===Q){qW=q;return}if(f){Q=qW=q;return}if(q!==qW){qW=q;qT=now}else if(now-qT>.18)Q=q}
-function setZoom(z,px=vw/2,py=vh/2){const a=toWorld(px,py);cam.z=clamp(z,Math.max(PH.matches?.8:1,Math.min(vw/WW,vh/HH)),5);const b=toWorld(px,py);cam.x+=(a[0]-b[0])*T;cam.y+=(a[1]-b[1])*T;limit()}
+function setZoom(z,px=vw/2,py=vh/2){const a=toWorld(px,py);cam.z=clamp(z,Math.max(.8,Math.min(vw/WW,vh/HH)),5);const b=toWorld(px,py);cam.x+=(a[0]-b[0])*T;cam.y+=(a[1]-b[1])*T;limit()}
 const toWorld=(px,py)=>[(cam.x+(px-vw/2)/cam.z)/T,(cam.y+(py-vh/2)/cam.z)/T];
-function limit(){const a=vw/2/cam.z,b=vh/2/cam.z,m=70/cam.z;cam.x=a*2>WW?WW/2:clamp(cam.x,a-m,WW-a+m);cam.y=b*2-(PH.matches?(PAD.t+PAD.b+40)/cam.z:0)>HH?HH/2+(PH.matches?(PAD.b-PAD.t)/2/cam.z:0):PH.matches?clamp(cam.y,b-(PAD.t+20)/cam.z,HH-b+(PAD.b+20)/cam.z):clamp(cam.y,b-m,HH-b+m)}
+function limit(){const a=vw/2/cam.z,b=vh/2/cam.z,m=70/cam.z;cam.x=a*2>WW?WW/2:clamp(cam.x,a-m,WW-a+m);const p=(PAD.t+PAD.b+40)/cam.z;cam.y=b*2-p>HH?HH/2+(PAD.b-PAD.t)/2/cam.z:clamp(cam.y,b-(PAD.t+20)/cam.z,HH-b+(PAD.b+20)/cam.z)}
 const goTo=(x,y)=>{cam.tx=x*T;cam.ty=y*T};
 function puff(x,y,n,c,o={}){if(parts.length>520)return;for(let i=0;i<n;i++){const a=Math.random()*TAU,s=(o.v||30)*(.3+Math.random());parts.push({x:x*T+(Math.random()-.5)*(o.w||4),y:y*T+(Math.random()-.5)*(o.w||4),vx:Math.cos(a)*s,vy:Math.sin(a)*s-(o.up||0),t:0,m:(o.t||.5)*(.6+Math.random()*.7),c:c[Math.random()*c.length|0],r:o.r||2,g:o.g||0,d:o.d||2.5,l:o.l})}}
 const FIRE=['#fff3c4','#ffc04a','#ff7a1f','#e0481a'],SMOKE=['#2a2226','#3b3033','#524346'],CYA=['#ffffff','#9ff8f2','#25d3dd'],GOO=['#e6ffb4','#86f43a','#35a326','#b866cf'],PURP=['#ecb4f0','#b866cf','#7a34a2'];
