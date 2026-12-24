@@ -131,11 +131,11 @@ function noScout(){const t=team(),n={x:0,c:0,r:0};if(!t.length)return'No tienes 
  const L=[['c','combatiendo'],['r','reparándose'],['x','explorando']].filter(([k])=>n[k]);return L.length===1?(t.length>1?`Todos tus vehículos están ${L[0][1]}`:`Tu único vehículo está ${L[0][1]}`):`Ningún vehículo libre: ${L.map(([k,s])=>n[k]+' '+s).join(', ')}`}
 /* Lo que se gana al subir: nombre, ahora, después */
 function lvFx(b){const l=b.lv,D=BT[b.ty],p=l=>Math.round(100*(1+LVU.sp*(l-1)))+'\u00a0%',d=l=>Math.round(D.dmg*(1+LVU.dmg*(l-1))),f=[['Resistencia máxima',lvHp(b.ty,l),lvHp(b.ty,l+1)]];
- if(D.dmg)f.push(['Daño',d(l),d(l+1)]);if(b.ty!=='tor')f.push(['Fabricación',p(l),p(l+1)]);if(b.ty==='base')f.push(['Territorio',emR(b),emR(b)+1]);return f}
+ if(D.dmg)f.push(['Daño',d(l),d(l+1)]);if(b.ty!=='tor')f.push(['Fabricación',p(l),p(l+1)]);if(b.ty==='base')f.push(['Alcance contra la mancha',emR(b),emR(b)+1]);return f}
 /* Panel del edificio elegido */
 function panel(){const p=$('sel'),b=ID.get(G.sel);app.classList.toggle('hassel',!!(b&&!b.dead&&!G.mode&&b.k==='b'));if(!b||b.dead||G.mode||b.k!=='b'){p.hidden=true;G.psig='';return}const D=BT[b.ty],c=!b.s&&lvCost(b),hid=b.s&&itf[cellOf(b.x,b.y)]>.45;
  const sig=[b.id,b.lv,hid,b.pr>=1,b.ch===1,b.ty==='dat'&&[S.ia,iaLv(),iaNd(),S.tr>0,S.res[0]>=iaCost()],Math.round((b.ch||0)*50),(b.q||[]).join(),c&&S.res[0]>=c].join('|'),hp=()=>`${Math.ceil(b.hp)} de ${b.mh}`;if(sig===G.psig&&!p.hidden){if($('php'))txt($('php'),hp());return}G.psig=sig;p.hidden=false;
- const q=(b.q||[]).map(u=>UT[u].n);p.innerHTML=`<header><h2>${D.n}${b.lv>1||c?` nivel ${b.lv}`:''}</h2><button id="px" aria-label="Cerrar">Cerrar</button></header><p>${hid?'Señal distorsionada: no se puede leer su estado.':b.pr<1?'En construcción.':`Resistencia <span id="php">${hp()}</span>.${!b.s&&b.lv>2?' Nivel máximo.':''}`}${b.ch!=null&&b.pr>=1&&!hid?` Carga ${Math.floor(b.ch*100)} %.`:''}${!b.s&&q.length?` En cola: ${q.join(', ')}.`:''}${b.ty==='dat'&&b.pr>=1?` IA nivel ${iaLv()}: ${IA[iaLv()].n}.${iaNd()?` Con ${iaNd()} datacenters ${S.ia>iaLv()?'recupera':'puede llegar a'} ${IA[iaNd()+1].n}.`:''}`:''}${b.ty==='ant'&&b.pr>=1?' El círculo grande es hasta donde puedes construir, y crece con tu IA. En el pequeño, la interferencia no desvía tus disparos.':''}</p>${b.ty==='dat'&&b.pr>=1?`<ul class="fx">${iaVs()}</ul>`:''}${b.pr>=1&&c?`<ul class="fx" aria-label="Al subir a nivel ${b.lv+1}">${lvFx(b).map(([n,x,y])=>`<li>${n} <s>${x}</s> → <b>${y}</b></li>`).join('')}${b.ty==='base'&&b.lv<2?'<li><b>Desbloquea el Coloso</b></li>':''}</ul>`:''}<div class="row"></div>`;
+ const q=(b.q||[]).map(u=>UT[u].n);p.innerHTML=`<header><h2>${D.n}${b.lv>1||c?` nivel ${b.lv}`:''}</h2><button id="px" aria-label="Cerrar">Cerrar</button></header><p>${hid?'Señal distorsionada: no se puede leer su estado.':b.pr<1?'En construcción.':`Resistencia <span id="php">${hp()}</span>.${!b.s&&b.lv>2?' Nivel máximo.':''}`}${b.ch!=null&&b.pr>=1&&!hid?` Carga ${Math.floor(b.ch*100)} %.`:''}${!b.s&&q.length?` En cola: ${q.join(', ')}.`:''}${b.ty==='dat'&&b.pr>=1?` IA nivel ${iaLv()}: ${IA[iaLv()].n}.${iaNd()?` Con ${iaNd()} datacenters ${S.ia>iaLv()?'recupera':'puede llegar a'} ${IA[iaNd()+1].n}.`:''}`:''}${b.ty==='ant'&&b.pr>=1?' El círculo es hasta donde puedes construir, y crece con tu IA. También limpia la interferencia cercana.':''}</p>${b.ty==='dat'&&b.pr>=1?`<ul class="fx">${iaVs()}</ul>`:''}${b.pr>=1&&c?`<ul class="fx" aria-label="Al subir a nivel ${b.lv+1}">${lvFx(b).map(([n,x,y])=>`<li>${n} <s>${x}</s> → <b>${y}</b></li>`).join('')}${b.ty==='base'&&b.lv<2?'<li><b>Desbloquea el Coloso</b></li>':''}</ul>`:''}<div class="row"></div>`;
  const row=p.querySelector('.row'),add=(t,f,dis,big)=>{const e=document.createElement('button');e.textContent=t;e.disabled=!!dis;e.onclick=f;if(big)e.className='big';row.append(e)};$('px').onclick=()=>{G.sel=0;panel()};
  if(b.s){add('Atacar',()=>{command('atk',b.x,b.y);G.sel=0;panel()});return}
  if(b.pr>=1&&c)add(`Subir a nivel ${b.lv+1} (${c})`,()=>{if(!levelUp(b))no('Te falta cronio');panel()},S.res[0]<c);
@@ -158,7 +158,7 @@ $('guide').onclick=()=>{const g=GUIDE[G.gi];if(!g||!g[3])return;if(g[3]!=='rel')
 
 /* HUD */
 function hud(force){if(G.demo&&!force)return;txt($('rn'),Math.floor(S.res[0]));G.gain.push([S.st.played,S.st.got]);while(G.gain.length>2&&S.st.played-G.gain[0][0]>30)G.gain.shift();const a=G.gain[0],dt=S.st.played-a[0];txt($('rr'),`+${dt>3?Math.max(0,Math.round((S.st.got-a[1])/dt*60)):0}`);
- txt($('dh'),`${Math.round(S.dom[0])} %`);txt($('da'),`${Math.round(S.dom[1])} %`);$('bh').style.width=S.dom[0]+'%';$('ba').style.width=S.dom[1]+'%';
+ txt($('da'),`${Math.round(S.dom)} %`);$('ba').style.width=S.dom+'%';
  const o=S.e.find(e=>e.ty==='obe'),L=iaLv();$('q0').classList.toggle('none',!S.ia);$('q1').classList.toggle('none',!o);txt($('mhv'),!S.ia?'—':!L?'apagada':S.tr>0&&!iaNd()?`${Math.floor(S.tr*100)} %`:IA[L].n);$('mh').style.width=(L?(L+(iaNd()?0:S.tr||0))*25:0)+'%';txt($('mav'),!o?'—':o.pr<1?'en obras':Math.floor(o.ch*100)+' %');$('ma').style.width=(o?o.ch*100:0)+'%';$('mav').style.color=o&&o.ch>.6?'var(--re)':'';
  txt($('clk'),mmss(S.t));
  for(const k of shown()||[]){const b=$('c-'+k);if(!b)continue;const c=(BT[k]||UT[k]).cost;b.classList.toggle('no',S.res[0]<c);b.classList.toggle('lock',!!why(k));txt(b.querySelector('.c'),c);
@@ -231,8 +231,6 @@ addEventListener('keyup',e=>KEY.delete(e.key.toLowerCase()));addEventListener('b
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!G.demo&&!S.over)setPause(true);AU.c&&AU.c.suspend();session(false)}else wake()});
 
 /* Dibujos por encima de la interferencia */
-/* Dos alcances de la antena: hasta dónde se construye y dónde limpia la señal */
-const SEN=()=>(9+S.th.s*2)*.83;
 function ring(x,a,b,g,c,al){x.globalAlpha=al;x.strokeStyle=c;x.lineWidth=1;x.setLineDash([4,4]);x.beginPath();x.arc(a,b,g*T,0,TAU);x.stroke();x.setLineDash([]);x.globalAlpha=1}
 /* La red al construir: relleno común y solo el borde de fuera */
 function net(x,X,Y){const B=S.e.filter(redR);x.save();x.beginPath();for(const b of B){const r=redR(b)*T;x.moveTo(X(b.x)+r,Y(b.y));x.arc(X(b.x),Y(b.y),r,0,TAU)}x.fillStyle='rgba(79,240,242,.07)';x.fill();
@@ -244,8 +242,8 @@ const UIx={fakes:G.fakes,over(x,X,Y){if(G.demo)return;const m=G.mode,h=G.hov;pla
   if(l>34){const f=(l-18)/l;x.globalAlpha=.8;x.setLineDash([5,5]);x.lineDashOffset=CALM?0:-now*14;ln(x,[a,b,a+(c-a)*f,b+(d-b)*f],k,1.5);x.setLineDash([]);x.globalAlpha=1}
   poly(x,[c-4,v+9,c+4,v+9,c,v+15],k);el(x,c,v,12,12,'#101825',k,1.4);x.drawImage(i,c-w/2,v-h/2,w,h)}
  if(G.ping){G.ping.t-=.02;const p=G.ping;if(p.t<=0)G.ping=null;else{x.globalAlpha=p.t;x.strokeStyle=p.o==='atk'?'#ff6d5c':'#9ff8f2';x.lineWidth=2;x.beginPath();x.ellipse(X(p.x),Y(p.y),30*p.t,22*p.t,0,0,TAU);x.stroke();x.globalAlpha=1}}
- const b=ID.get(G.sel);if(b){x.strokeStyle=b.s?'#9bf24f':'#9ff8f2';x.lineWidth=1;x.beginPath();x.ellipse(X(b.x),Y(b.y)+2,b.r*T+7,b.r*T*.75+5,0,0,TAU);x.stroke();const g=BT[b.ty].rng||(b.ty==='ant'?SEN():0);if(g&&!b.s)ring(x,X(b.x),Y(b.y),g,'#9ff8f2',.4);if(b.ty==='ant'&&!b.s)ring(x,X(b.x),Y(b.y),S.th.r,'#9ff8f2',.8)}
- if(m&&m.k==='build')net(x,X,Y);if(m&&h){if(m.k==='build'){const D_=BT[m.ty],n=key({ty:m.ty,lv:1}),e=canPlace(m.ty,h[0],h[1]),a=X(h[0]),b=Y(h[1]);x.globalAlpha=.7;put(n,a,b);if(m.ty==='dat')put('orb',a,b-29);if(m.ty==='tor')putR('tit_t',a,b-5,-.5);x.globalAlpha=1;x.strokeStyle=e?'#ff6d5c':'#9ff8f2';x.lineWidth=2;x.beginPath();x.ellipse(a,b+2,D_.r*T+4,D_.r*T*.8+3,0,0,TAU);x.stroke();const g=D_.rng||(m.ty==='ant'?SEN():0),q=e?'#ff6d5c':'#9ff8f2';if(g)ring(x,a,b,g,q,.45);if(m.ty==='ant')ring(x,a,b,S.th.r,q,.8)}
+ const b=ID.get(G.sel);if(b){x.strokeStyle=b.s?'#9bf24f':'#9ff8f2';x.lineWidth=1;x.beginPath();x.ellipse(X(b.x),Y(b.y)+2,b.r*T+7,b.r*T*.75+5,0,0,TAU);x.stroke();const g=BT[b.ty].rng;if(g&&!b.s)ring(x,X(b.x),Y(b.y),g,'#9ff8f2',.4);if(b.ty==='ant'&&!b.s)ring(x,X(b.x),Y(b.y),S.th.r,'#9ff8f2',.8)}
+ if(m&&m.k==='build')net(x,X,Y);if(m&&h){if(m.k==='build'){const D_=BT[m.ty],n=key({ty:m.ty,lv:1}),e=canPlace(m.ty,h[0],h[1]),a=X(h[0]),b=Y(h[1]);x.globalAlpha=.7;put(n,a,b);if(m.ty==='dat')put('orb',a,b-29);if(m.ty==='tor')putR('tit_t',a,b-5,-.5);x.globalAlpha=1;x.strokeStyle=e?'#ff6d5c':'#9ff8f2';x.lineWidth=2;x.beginPath();x.ellipse(a,b+2,D_.r*T+4,D_.r*T*.8+3,0,0,TAU);x.stroke();const g=D_.rng,q=e?'#ff6d5c':'#9ff8f2';if(g)ring(x,a,b,g,q,.45);if(m.ty==='ant')ring(x,a,b,S.th.r,q,.8)}
   else if(m.k==='stasis'){x.strokeStyle='#fff';x.lineWidth=1;x.setLineDash([4,3]);x.beginPath();x.arc(X(h[0]),Y(h[1]),5*T,0,TAU);x.stroke();x.setLineDash([])}}}};
 function fakes(dt){for(const f of G.fakes){f.t-=dt;f.x+=Math.cos(f.a)*1.4*dt;f.y+=Math.sin(f.a)*1.4*dt}G.fakes=UIx.fakes=G.fakes.filter(f=>f.t>0&&itS[cellOf(f.x,f.y)]>.3);if(G.fakes.length<9&&Math.random()<dt*5){const x=cam.x/T+(Math.random()-.5)*vw/cam.z/T,y=cam.y/T+(Math.random()-.5)*vh/cam.z/T;if(x>0&&y>0&&x<W&&y<H&&!blocked(x,y)&&itS[cellOf(x,y)]>.45){const m=2+Math.random()*3;G.fakes.push({x,y,a:Math.random()*TAU,t:m,m,ty:['ras','ace','ace','beh'][Math.random()*4|0]})}}}
 
@@ -262,8 +260,8 @@ function finish(k){store.del('gc-save2');const s=S.st,D=DIFF[S.diff],w=k==='vict
  txt($('ft'),$('eh').textContent);txt($('fs'),`${tot} puntos`);$('er').textContent=tot>best?'¡Nueva marca!':'Tu mejor marca';
  S.shots=[];G.sel=0;setMode(null);tip();app.classList.add('ended');const o=S.e.find(e=>e.ty==='obe'),a=k==='control'&&o?[o.x,o.y]:G.at||[cam.x/T,cam.y/T];G.fin={k,t:0,x:a[0],y:a[1],n:0};goTo(a[0],a[1])}
 /* Desenlace: el planeta se limpia o la mancha lo cubre entero, y luego llega el resumen */
-function finale(dt){const f=G.fin;f.t+=dt;const w=f.k==='victoria',src=w?null:[[f.x,f.y],...S.e.filter(e=>e.ty==='colm').map(e=>[e.x,e.y])];itf.fill(0);let h=0,a=0,n=0;
- for(let i=0;i<N;i++){if(w){const d=hyp(i%W-f.x,(i/W|0)-f.y);if(infl[i]<0&&d<f.t*22)infl[i]=Math.min(0,infl[i]*(1-dt*2.4)+dt*4)}else{const x=i%W,y=i/W|0;for(const s of src)if(hyp(x-s[0],y-s[1])<f.t*9){infl[i]=Math.max(-100,infl[i]-dt*170);break}}if(!MAP.blk[i]){n++;infl[i]>25?h++:infl[i]<-25&&a++}}S.dom=[h/n*100,a/n*100];
+function finale(dt){const f=G.fin;f.t+=dt;const w=f.k==='victoria',src=w?null:[[f.x,f.y],...S.e.filter(e=>e.ty==='colm').map(e=>[e.x,e.y])];itf.fill(0);let a=0,n=0;
+ for(let i=0;i<N;i++){if(w){const d=hyp(i%W-f.x,(i/W|0)-f.y);if(infl[i]<0&&d<f.t*22)infl[i]=Math.min(0,infl[i]*(1-dt*2.4)+dt*4)}else{const x=i%W,y=i/W|0;for(const s of src)if(hyp(x-s[0],y-s[1])<f.t*9){infl[i]=Math.max(-100,infl[i]-dt*170);break}}if(!MAP.blk[i]){n++;infl[i]<-25&&a++}}S.dom=a/n*100;
  f.n-=dt;if(f.n<=0){f.n=.13;const e=near(f.x,f.y,e=>e.s===(w?1:0)&&(w||e.k==='b'||f.k==='derrota'));if(e&&(w||f.k==='derrota')){S.e=S.e.filter(o=>o!==e);ID.delete(e.id);VFX.boom(e.x,e.y,e);sfx('boom',e.x,e.y,e)}else if(f.k==='control')for(const u of S.e)if(!u.s&&u.k==='u'&&Math.random()<.25)puff(u.x,u.y,3,PURP,{v:26,up:16,t:.8,l:1})}
  if(f.k==='control'&&(f.p=(f.p||0)-dt)<=0){f.p=.55;rings.push({x:f.x,y:f.y,m:220,t:0,c:'#e06bff'})}
  if(f.t>(CALM?1:4)&&!f.done){f.done=1;showEnd()}if(f.t>7)G.fin=null}
@@ -284,7 +282,7 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.06,(t-lt)/1000
  if(G.demo){pil+=dt;if(pil>1){pil=0;pilot();if(S.over||S.t>900)demo()}const[a,b]=demoCam();cam.x+=(a-cam.x)*dt*.4;cam.y+=(b-cam.y)*dt*.4}
  else{const v=420/cam.z*dt*1.4;let a=0,b=0;if(KEY.has('a')||KEY.has('arrowleft'))a--;if(KEY.has('d')||KEY.has('arrowright'))a++;if(KEY.has('w')||KEY.has('arrowup'))b--;if(KEY.has('s')||KEY.has('arrowdown'))b++;if(a||b){cam.tx=null;cam.x+=a*v;cam.y+=b*v;limit()}}
  if(G.fin&&!G.demo)finale(dt);fakes(dt);draw(G.pause?0.0001:dt,UIx,dt);arrows(dt);
- hudT+=dt;if(hudT>.2){hudT=0;if(!G.demo){hud();mini($('map'),waveAt());const o=S.e.find(e=>e.ty==='obe');AU.bt=S.bt;warTick();const x=.14+S.dom[1]*.011+(o?.12+o.ch*.35:0)+S.bt*.5+AU.war*.28;AU.ten+=(x-AU.ten)*(x>AU.ten?.12:.03)}else{AU.ten=.2;AU.war=AU.duck=0;AU.wOn=false}ambience()}
+ hudT+=dt;if(hudT>.2){hudT=0;if(!G.demo){hud();mini($('map'),waveAt());const o=S.e.find(e=>e.ty==='obe');AU.bt=S.bt;warTick();const x=.14+S.dom*.011+(o?.12+o.ch*.35:0)+S.bt*.5+AU.war*.28;AU.ten+=(x-AU.ten)*(x>AU.ten?.12:.03)}else{AU.ten=.2;AU.war=AU.duck=0;AU.wOn=false}ambience()}
  amb+=dt;if(amb>.05){amb=0;if(!G.pause)music();else if(AU.c)AU.next=AU.c.currentTime+.05}
  if(!document.hidden&&frames>90){slow+=((t-lt0>26?1:-.6)-slow*.01);lt0=t;if(slow>45&&QS>.55){QS*=.8;slow=0;size()}if(slow<-20)slow=-20}else lt0=t;
  svT+=dt;if(svT>15){svT=0;save()}}

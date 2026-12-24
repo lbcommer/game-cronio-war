@@ -118,7 +118,7 @@ function newGame(diff='normal',seed=(Math.random()*1e9)|0){
   met:[],rel:[],mt:55,stz:[],pul:[],scd:0,sq:[{o:'def',x:MAP.A.x+(MAP.A.x<W/2?3.4:-3.4),y:MAP.A.y}],
   asq:[{o:'def',x:MAP.B.x,y:MAP.B.y},{o:'def',x:MAP.B.x,y:MAP.B.y},{o:'def',x:MAP.B.x,y:MAP.B.y}],
   ai:{wave:130*DIFF[diff].wave,wn:0,exp:DIFF[diff].exp,pul:120,maq:DIFF[diff].maq,le:0,al:null,ts:0,sent:0},al:null,ft:0,bt:0,
-  st:{played:0,hives:0,kills:0,lost:0,got:0,cmd:0,maxd:0},dom:[0,0],over:null};applyIA();
+  st:{played:0,hives:0,kills:0,lost:0,got:0,cmd:0,maxd:0},dom:0,over:null};applyIA();
  const{A,B}=MAP;
  for(const[p,o]of[[A,B],[B,A]]){const a=Math.atan2(o.y-p.y,o.x-p.x);for(const[da,d]of[[.7,5.5],[-.8,7]]){cluster(clamp(p.x+Math.cos(a+da)*d,3,W-4),clamp(p.y+Math.sin(a+da)*d,3,H-4),6,90,140)}}
  for(let i=0,t=0;i<22&&t<300;t++){const x=4+R()*(W-8),y=4+R()*(H-8);if(blocked(x,y)||hyp(x-A.x,y-A.y)<11||hyp(x-B.x,y-B.y)<11)continue;if(cluster(x,y,3+R()*4|0,60,130)>1)i++}
@@ -278,11 +278,11 @@ function emR(b){return b.ty==='colm'?b.gr:BT[b.ty].em+(b.ty==='base'?b.lv-1:0)}
 function spread(dt,fast){force.fill(0);
  for(const b of S.e){if(b.k!=='b'||b.pr<1||b.dead)continue;const r=emR(b),s=BT[b.ty].es*(b.s?-1:1)*haste(b),m=r*1.25;
   for(let y=Math.max(0,b.y-m|0);y<=Math.min(H-1,b.y+m);y++)for(let x=Math.max(0,b.x-m|0);x<=Math.min(W-1,b.x+m);x++){const i=y*W+x,d=hyp(x+.5-b.x,y+.5-b.y)/(r*(.72+.5*cn[i]));if(d<1)force[i]+=s*(1.25-d)}}
- let a=0,h=0,f=0;const z=S.stz.length;
+ let a=0,f=0;const z=S.stz.length;
  for(let i=0;i<N;i++){const g=force[i];let v=infl[i];if(!(z&&frozen(i%W+.5,(i/W|0)+.5))){
    if(g<-.05)v=Math.max(-100,v+g*dt*(v>0?6:5));else if(g>.05)v=Math.min(100,v+g*dt*(fast?14:v<0?3.2:9));else v=v<0?Math.min(0,v+1.3*dt):Math.max(0,v-4*dt);infl[i]=v}
-  if(!MAP.blk[i]){f++;if(v>25)h++;else if(v<-25)a++}}
- S.dom=[h/f*100,a/f*100];S.st.maxd=Math.max(S.st.maxd,S.dom[1]);
+  if(!MAP.blk[i]){f++;if(v<-25)a++}}
+ S.dom=a/f*100;S.st.maxd=Math.max(S.st.maxd,S.dom);
  itf.fill(0);const sn=S.th.s;
  for(const b of S.e){if(b.s!==1||b.k!=='b'||b.pr<1)continue;const r=b.ty==='colm'?b.gr*1.3+2.5:b.ty==='obe'?11:4;stamp(b,r,(i,d)=>{const v=Math.min(1,(1-d)*1.9);if(v>itf[i])itf[i]=v})}
  for(const b of S.e){if(b.s!==0||(b.k==='b'&&b.pr<1))continue;const r=b.ty==='base'?10+sn*2:b.ty==='ant'?9+sn*2:b.k==='b'?4:2.6+sn*.8;stamp(b,r,(i,d)=>{itf[i]*=clamp((d-.72)*3.5,0,1)})}}
@@ -361,7 +361,7 @@ function step(){const dt=DT;if(S.over)return;S.t+=dt;S.st.played+=dt;
  for(const z of S.stz)z.t-=dt;S.stz=S.stz.filter(z=>z.t>0);for(const z of S.pul)z.t-=dt;S.pul=S.pul.filter(z=>z.t>0);
  for(let i=0,n=S.e.length;i<n;i++){const e=S.e[i];if(e.dead||(S.stz.length&&frozen(e.x,e.y)))continue;const d=dt*haste(e);if(e.cd>0)e.cd-=d;if(e.hu>0)e.hu-=dt;if(e.fz>0)e.fz-=dt;if(e.bo>0)e.bo-=dt;if(e.mv>0)e.mv-=dt;
   if(e.k==='b')build(e,d);else{if(UT[e.ty].dmg)army(e,d);else harvest(e,d);
-   if(e.hp<e.mh){const c=infl[cellOf(e.x,e.y)];if(e.s){if(c<-30)e.hp=Math.min(e.mh,e.hp+e.mh*.018*d)}else if(c>30){const h=home(0,e.x,e.y);e.hp=Math.min(e.mh,e.hp+e.mh*(h&&hyp(h.x-e.x,h.y-e.y)<6?.05:.01)*d)}}}}
+   if(e.hp<e.mh){if(e.s){if(infl[cellOf(e.x,e.y)]<-30)e.hp=Math.min(e.mh,e.hp+e.mh*.018*d)}else{const h=home(0,e.x,e.y);if(h&&hyp(h.x-e.x,h.y-e.y)<6)e.hp=Math.min(e.mh,e.hp+e.mh*.05*d)}}}}
  const E=S.e;for(let i=0;i<E.length;i++){const a=E[i];if(a.k!=='u')continue;for(let j=0;j<E.length;j++){const b=E[j];if(j===i||(b.k==='u'&&j<i))continue;const dx=a.x-b.x,dy=a.y-b.y,m=a.r+b.r*(b.k==='b'?.95:1);if(dx>m||dx<-m||dy>m||dy<-m)continue;const d=hyp(dx,dy)||.01;if(d>=m)continue;const p=(m-d)*(b.k==='b'?.5:.38),x=dx/d*p,y=dy/d*p;if(!blocked(a.x+x,a.y+y)){a.x+=x;a.y+=y}if(b.k==='u'&&!blocked(b.x-x,b.y-y)){b.x-=x;b.y-=y}}}
  shots(dt);
  relics(dt);

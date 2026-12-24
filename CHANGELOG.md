@@ -2,6 +2,12 @@
 
 La primera versión de esta lista es la que se ve en la portada del juego: `build.py` la lee de aquí.
 
+## 1.7.1 (2026-12-24)
+
+- La única línea alrededor de tus edificios es ahora la de tu red, hasta donde puedes construir. Se ve al construir y, en cada antena, al tocarla.
+- Desaparece el contorno azul del terreno limpio, también en el minimapa, y con él la reparación lenta que daba. Los vehículos se reparan junto a una base.
+- La barra de arriba muestra solo la mancha alienígena.
+
 ## 1.7.0 (2026-12-24)
 
 - Fundar bases lejanas es más fácil. Las antenas llegan a 22 casillas en lugar de 16, y a 24, 26 y 28 con IA Autónoma, Experta y AGI.

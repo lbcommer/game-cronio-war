@@ -153,12 +153,12 @@ function terrain(L,U,w,h){let made=0;const i0=Math.max(-1,Math.floor(L/CK)),i1=M
   if(c){c.u=frames;cx.drawImage(c.c,i*CK,j*CK,c.c.width/c.q,c.c.height/c.q)}else cx.drawImage(OVER,(i*CK+EXT)/2,(j*CK+EXT)/2,CK/2,CK/2,i*CK,j*CK,CK,CK)}
  if(CHK.size>20){let o=null,u=1e9;for(const[k,c]of CHK)if(c.u<u){u=c.u;o=k}if(u<frames){CHK.get(o).c.width=0;CHK.delete(o)}}}
 
-/* Campos vivos: contaminación, territorio e interferencia */
-let PA=null,PB=null,PH_=null,PIL=null,PIH=null;const inS=new Float32Array(N),FW=W*2+3,FH=H*2+3,fA=new Float32Array(FW*FH),fI=new Float32Array(FW*FH);
+/* Campos vivos: contaminación e interferencia */
+let PA=null,PB=null,PIL=null,PIH=null;const inS=new Float32Array(N),FW=W*2+3,FH=H*2+3,fA=new Float32Array(FW*FH),fI=new Float32Array(FW*FH);
 function fields(now_){if(!cnz){const z=mkNoise(MAP.seed^51);cnz=new Float32Array(FW*FH);for(let y=0;y<FH;y++)for(let x=0;x<FW;x++)cnz[y*FW+x]=(z(x/3.1,y/3.1)-.5)*46+(z(x/1.3+40,y/1.3)-.5)*16}
  if(now_)inS.set(infl);else for(let i=0;i<N;i++)inS[i]+=(infl[i]-inS[i])*.35;
  for(let y=0;y<FH;y++){const v=clamp((y-1)/2-.5,0,H-1.001),Y=v|0,g=v-Y;for(let x=0;x<FW;x++){const u=clamp((x-1)/2-.5,0,W-1.001),X=u|0,f=u-X,o=Y*W+X,i=y*FW+x;fA[i]=(inS[o]*(1-f)+inS[o+1]*f)*(1-g)+(inS[o+W]*(1-f)+inS[o+W+1]*f)*g;fI[i]=((itS[o]*(1-f)+itS[o+1]*f)*(1-g)+(itS[o+W]*(1-f)+itS[o+W+1]*f)*g)+cnz[i]*.004}}
- PH_=contour(fA,FW,FH,8,20,-8,-8);for(let i=0;i<fA.length;i++){const v=-fA[i];fA[i]=v<4?v-20:v+cnz[i]*Math.min(1,v/34)}PA=contour(fA,FW,FH,8,24,-8,-8);PB=contour(fA,FW,FH,8,62,-8,-8);PIL=contour(fI,FW,FH,8,.32,-8,-8);PIH=contour(fI,FW,FH,8,.68,-8,-8)}
+ for(let i=0;i<fA.length;i++){const v=-fA[i];fA[i]=v<4?v-20:v+cnz[i]*Math.min(1,v/34)}PA=contour(fA,FW,FH,8,24,-8,-8);PB=contour(fA,FW,FH,8,62,-8,-8);PIL=contour(fI,FW,FH,8,.32,-8,-8);PIH=contour(fI,FW,FH,8,.68,-8,-8)}
 const paintCon=()=>fields(true);
 
 /* ---------- Escena ---------- */
@@ -212,7 +212,7 @@ function draw(dt,UIx,rt=dt){now+=dt;frames++;
  cx.setTransform(1,0,0,1,0,0);nor();cx.globalAlpha=1;cx.fillStyle='#120a0e';cx.fillRect(0,0,cv.width,cv.height);
  const wt=()=>cx.setTransform(k,0,0,k,-L*k,-U*k);wt();cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='medium';
  terrain(L,U,w,h);cx.drawImage(DEC,0,0);
- cx.lineJoin='round';cx.fillStyle='rgba(64,150,255,.07)';cx.fill(PH_);cx.strokeStyle='rgba(70,165,255,.16)';cx.lineWidth=5;cx.stroke(PH_);cx.strokeStyle='rgba(120,200,255,.75)';cx.lineWidth=1;cx.setLineDash([7,4]);cx.lineDashOffset=-now*5;cx.stroke(PH_);cx.setLineDash([]);
+ cx.lineJoin='round';
  if(PA.n){const p=cx.createPattern(PCO,'repeat');p.setTransform(new DOMMatrix().scale(.25));cx.save();cx.translate(2,3);cx.fillStyle='rgba(8,0,14,.35)';cx.fill(PA);cx.restore();cx.fillStyle=p;cx.fill(PA);cx.fillStyle=`rgba(24,2,44,${.24+.07*Math.sin(now*1.3)})`;cx.fill(PB);cx.strokeStyle='rgba(224,84,255,.2)';cx.lineWidth=8;cx.stroke(PA);cx.strokeStyle='rgba(224,110,255,.55)';cx.lineWidth=2.6;cx.stroke(PA);cx.strokeStyle='#ffd3ff';cx.lineWidth=.8;cx.stroke(PA)}
  for(const r of S.rel){const x=X(r.x),y=Y(r.y);if(!off(x,y,30))putS('rel'+(REL[r.ty].r?1:0),x+3,y+3,null,.5)}
  for(const n of S.n){const x=X(n.x),y=Y(n.y);if(!off(x,y,24))putS('n'+(n.id&3)+(n.a>n.m*.6?2:n.a>n.m*.25?1:0),x+3,y+2.5,null,.55)}
@@ -280,7 +280,7 @@ function interfere(L,U,w,h,tk,wt){if(!PIL.n)return;let any=false;for(let y=Math.
 
 /* Minimapa */
 function mini(c,wv){const r=PH.matches?3:2,cw=Math.round(c.clientWidth*r)||288,cH=Math.round(c.clientHeight*r)||192;if(c.width!==cw){c.width=cw;c.height=cH}const x=c.getContext('2d'),k=cw/WW,s=1/k;x.setTransform(1,0,0,1,0,0);x.imageSmoothingQuality='high';x.drawImage(OVER,EXT/2,EXT/2,WW/2,HH/2,0,0,cw,cH);x.setTransform(k,0,0,k,0,0);
- x.fillStyle='rgba(60,150,255,.22)';x.fill(PH_);x.strokeStyle='#6cc0ff';x.lineWidth=2*s;x.stroke(PH_);x.fillStyle='rgba(150,48,196,.8)';x.fill(PA);x.strokeStyle='#f0a4ff';x.lineWidth=1.6*s;x.stroke(PA);
+ x.fillStyle='rgba(150,48,196,.8)';x.fill(PA);x.strokeStyle='#f0a4ff';x.lineWidth=1.6*s;x.stroke(PA);
  x.fillStyle='#4ff0f2';for(const n of S.n){x.beginPath();x.arc(n.x*T,n.y*T,2.1*s,0,TAU);x.fill()}
  for(const r of S.rel){const q=3.4*s;poly(x,[r.x*T,r.y*T-q,r.x*T+q,r.y*T,r.x*T,r.y*T+q,r.x*T-q,r.y*T],REL[r.ty].r?'#ffc04a':'#fff','#1a0e10',1.2*s)}
  {const p=x.createPattern(PNZ,'repeat'),t=now*8|0;p.setTransform(new DOMMatrix().translate(h1(t,1,1)*900,h1(t,2,1)*900).scale(s*1.4));x.globalAlpha=.75;x.fillStyle=p;x.fill(PIL);x.globalAlpha=1}
