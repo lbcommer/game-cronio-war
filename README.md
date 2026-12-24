@@ -11,6 +11,7 @@ Una colmena alienígena ha aterrizado y está devorando el planeta. Recoge croni
 - Mapa aleatorio y un recurso, el cronio, por el que compiten los dos bandos.
 - Meteoritos antiguos enterrados con sorpresas dentro, que los dos bandos corren a abrir.
 - Contaminación que se extiende desde las colmenas e interferencia que distorsiona la imagen.
+- Oleadas con objetivo: asaltos, sabotajes contra tus antenas y cazas contra tus datacenters. El aviso dice cuál viene y el mapa marca a qué van.
 - Un ejército de vehículos con IA propia: tocas el mapa y ellos deciden cómo llegar y a quién disparar. Su táctica mejora con el nivel de IA: marcha en grupo, formación, flancos a la vez, reserva, avanzadilla y retirada a tiempo. Los alienígenas también aprenden.
 - Una red que crece con tus edificios: las antenas la llevan lejos para fundar nuevas bases, y más cuanto mejor es tu IA.
 - Una IA con cuatro niveles, hasta la AGI, que mejora a la vez ataque, blindaje, extracción, fábricas, táctica, alcance de las antenas y recarga de la EMP. Vive en tus datacenters: para los niveles altos hacen falta dos y tres, y si caen, baja.

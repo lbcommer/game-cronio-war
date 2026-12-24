@@ -287,6 +287,7 @@ function mini(c,wv){const r=PH.matches?3:2,cw=Math.round(c.clientWidth*r)||288,c
  for(const e of S.e){if(e.s&&itS[cellOf(e.x,e.y)]>.35)continue;const q=(e.k==='b'?(e.r>1.2?5.4:3.8):2.3)*s;x.beginPath();if(e.k==='b')x.rect(e.x*T-q,e.y*T-q,q*2,q*2);else x.arc(e.x*T,e.y*T,q,0,TAU);x.fillStyle=e.s?'#9bf24f':e.k==='b'?'#fff':'#7cc8ff';x.fill();if(e.k==='b'){x.strokeStyle='#0b0e16';x.lineWidth=1.4*s;x.stroke()}}
  for(const e of S.e)if(e.ty==='obe'&&now%1<.6)el(x,e.x*T,e.y*T,9*s,9*s,null,'#ff6bff',2.6*s);
  for(const m of S.met)el(x,m.x*T,m.y*T,(6+(now*14%10))*s,(6+(now*14%10))*s,null,'#ffc04a',2.6*s);
+ {const e=wv&&marked();if(e){const a=e.x*T,b=e.y*T,q=9*s;x.strokeStyle='#f0a4ff';x.lineWidth=2.2*s;x.strokeRect(a-q,b-q,q*2,q*2)}}
  if(wv)el(x,wv[0]*T,wv[1]*T,(7+now*9%6)*s,(7+now*9%6)*s,null,'#f0a4ff',2.8*s);
  if(S.al&&S.t-S.al.t<6&&now%.6<.35)el(x,S.al.x*T,S.al.y*T,10*s,10*s,null,'#ff5a4a',2.6*s);
  rr(x,cam.x-vw/cam.z/2,cam.y-vh/cam.z/2,vw/cam.z,vh/cam.z,6*s,null,'#fff',1.6*s)}

@@ -2,6 +2,13 @@
 
 La primera versión de esta lista es la que se ve en la portada del juego: `build.py` la lee de aquí.
 
+## 1.6.0 (2026-12-24)
+
+- Las oleadas tienen objetivo y el aviso lo dice. Un asalto va a lo más cercano; un sabotaje, con pocos y rápidos, a una antena alejada de tus bases, y a veces es una distracción porque la siguiente oleada llega enseguida; y una caza de IA, con los más fuertes, a un datacenter.
+- El edificio al que van se marca en morado, también en el minimapa. Tocar el aviso te lleva allí.
+- Los alienígenas empiezan a sabotear cuando aprenden a marchar juntos, y a cazar datacenters cuando aprenden a atacar en formación.
+- Un aviso te dice si pierdes una antena.
+
 ## 1.5.0 (2026-12-24)
 
 - Las antenas llegan más lejos: 16 casillas en lugar de 15, y 18, 20 y 22 cuando tu IA es Autónoma, Experta y AGI. Si la IA baja de nivel, la red encoge, pero lo construido sigue en pie.

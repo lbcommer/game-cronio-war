@@ -11,7 +11,7 @@ onEv=(k,x,y,o)=>{if(G.quiet)return;if(VFX[k])VFX[k](x,y,o);if(G.demo)return;sfx(
  switch(k){case'alarm':toast(o.k==='b'?`Atacan tu ${BT[o.ty].n.toLowerCase()}`:'Atacan a tus recolectores','bad',x,y);break;
  case'metWarn':toast({gran:'Cae un meteorito enorme, lleno de cronio',lluv:'Lluvia de meteoritos en camino',oro:'Meteorito dorado: trae algo valioso'}[o]||'Cae un meteorito con cronio',o==='oro'?'gold':'',x,y,9000);break;
  case'relic':relToast(x,y,o);break;
- case'wave':{const w=waveAt();toast(`Vienen ${o} enemigos${w?' por el '+rumbo(w[0]-x,w[1]-y):''}`,'alien',waveAt,0,9000);break}
+ case'wave':{const w=waveAt(),k=S.asq[1].k,d=w?' por el '+rumbo(w[0]-x,w[1]-y):'';toast(k==='sab'?`Sabotaje${d}: ${o} enemigos rápidos van a por una antena`:k?`Caza de IA${d}: ${o} enemigos van a por un datacenter`:`Asalto${d}: vienen ${o} enemigos`,'alien',k?x:waveAt,y,9000);break}
  case'newHive':toast('Nueva colmena en crecimiento','alien',x,y);break;
  case'obe':toast('Los alienígenas despiertan una mente colmena. Si se completa, controlará tus máquinas y pierdes.','alien',x,y,12000);break;
  case'obeDown':toast('Mente colmena destruida. Tardarán en levantar otra.','good');break;
@@ -21,8 +21,8 @@ onEv=(k,x,y,o)=>{if(G.quiet)return;if(VFX[k])VFX[k](x,y,o);if(G.demo)return;sfx(
  case'reserve':toast(`La reserva acude: ${o} vehículos`,'',x,y);break;
  case'meet':toast('Tu ejército sale al paso de la oleada','',x,y);break;
  case'fall':if(!o)toast('Tu IA retira al ejército: iba a perder. Repite la orden si quieres insistir.','bad',x,y,8000);else if(itf[cellOf(x,y)]<.5)toast('Los alienígenas se retiran','good',x,y);break;
- case'learn':toast(['','Los alienígenas han aprendido a marchar juntos','Los alienígenas han aprendido a atacar en formación','Los alienígenas han aprendido a rodearte por los flancos','Los alienígenas han aprendido a buscar tu lado débil y a retirarse a tiempo'][o],'alien',null,null,8000);break;
- case'lostB':if(o.ty==='base')G.at=[x,y];toast(o.ty==='dat'?'Has perdido un datacenter':'Has perdido una base','bad',x,y);break;
+ case'learn':toast(['','Los alienígenas han aprendido a marchar juntos y a sabotear tus antenas','Los alienígenas han aprendido a atacar en formación y a cazar tus datacenters','Los alienígenas han aprendido a rodearte por los flancos','Los alienígenas han aprendido a buscar tu lado débil y a retirarse a tiempo'][o],'alien',null,null,8000);break;
+ case'lostB':if(o.ty==='base')G.at=[x,y];toast(o.ty==='dat'?'Has perdido un datacenter':o.ty==='ant'?'Has perdido una antena: tu red encoge':'Has perdido una base','bad',x,y);break;
  case'ia':toast(o===1?'Tu IA está en marcha. Todo rinde más y tus tropas se coordinan.':o>3?'¡AGI alcanzada! Tu civilización funciona al máximo.':`Tu IA sube a nivel ${o}: ${IA[o].n}. ${TAC[o]}${iaNd()?' Para el siguiente, construye otro datacenter.':''}`,o>3?'gold':'good',null,null,8000);cards();break;
  case'iaLow':toast(`Tu IA baja a nivel ${o}: ${IA[o].n}. Con ${iaNd()} datacenters recupera el nivel ${S.ia}.`,'bad',null,null,9000);cards();break;
  case'iaUp':toast(`Tu IA vuelve al nivel ${o}: ${IA[o].n}`,'good');cards();break;
@@ -177,6 +177,8 @@ const setSnd=v=>{mute(v);$('bm').innerHTML=v?PI.s:PI.n;$('bm').setAttribute('ari
 
 /* Avisos en el borde: apuntan a lo que pasa fuera de la vista y te llevan allí */
 const rumbo=(x,y)=>['este','sureste','sur','suroeste','oeste','noroeste','norte','noreste'][Math.round(Math.atan2(y,x)/TAU*8+8)%8];
+/* Edificio al que va una oleada con objetivo */
+const marked=()=>{const q=S.asq[1];return q.o==='atk'&&q.k&&!S.over?ID.get(q.id):null};
 function waveAt(){const q=S.asq[1];if(q.o!=='atk')return null;let b=null,d=1e9,n=0;for(const e of S.e)if(e.s&&e.sq===1&&e.k==='u'){n++;const v=hyp(e.x-q.x,e.y-q.y);if(v<d){d=v;b=e}}return b&&[b.x,b.y,n]}
 const AR=new Map();let ob=[],fr=null,arT=0;
 function arrows(dt){const L=[];if(!G.demo&&!S.over){const al=S.al&&S.t-S.al.t<6?S.al:null,w=waveAt();
@@ -236,6 +238,7 @@ function ring(x,a,b,g,c,al){x.globalAlpha=al;x.strokeStyle=c;x.lineWidth=1;x.set
 function net(x,X,Y){const B=S.e.filter(redR);x.save();x.beginPath();for(const b of B){const r=redR(b)*T;x.moveTo(X(b.x)+r,Y(b.y));x.arc(X(b.x),Y(b.y),r,0,TAU)}x.fillStyle='rgba(79,240,242,.07)';x.fill();
  x.beginPath();for(const b of B){const r=redR(b),n=r*6|0;for(let i=0;i<n;i++){const a=i/n*TAU,c=(i+1)/n*TAU,p=b.x+Math.cos(a+.5/n*TAU)*r,q=b.y+Math.sin(a+.5/n*TAU)*r;if(B.some(o=>o!==b&&hyp(o.x-p,o.y-q)<redR(o)-.01))continue;x.moveTo(X(b.x+Math.cos(a)*r),Y(b.y+Math.sin(a)*r));x.arc(X(b.x),Y(b.y),r*T,a,c)}}x.strokeStyle='rgba(125,246,255,.55)';x.lineWidth=1.5;x.stroke();x.restore()}
 const UIx={fakes:G.fakes,over(x,X,Y){if(G.demo)return;const m=G.mode,h=G.hov;plan(x,X,Y);
+ {const e=marked();if(e){const a=X(e.x),b=Y(e.y)-4,r=e.r*T+13+(CALM?0:Math.sin(now*5)*2.5),g=CALM?0:now*.8;x.strokeStyle='#f0a4ff';x.lineWidth=2.4;for(let i=0;i<4;i++){const q=g+i*TAU/4;x.beginPath();x.arc(a,b,r,q-.5,q+.5);x.stroke();ln(x,[a+Math.cos(q)*(r-5),b+Math.sin(q)*(r-5),a+Math.cos(q)*(r+5),b+Math.sin(q)*(r+5)],'#f0a4ff',2.4)}}}
  for(const i of[0]){const o=S.sq[0];const at=o.o==='atk'||(o.o==='auto'&&o.go&&!o.em);if(o.o==='ret'||(o.o==='auto'&&!o.go&&!o.em)||!team().length)continue;const a=X(o.x),b=Y(o.y),w=Math.sin(now*3+i)*1.2;el(x,a,b,4,2.4,'rgba(0,0,0,.4)');ln(x,[a,b,a,b-20],'#eaf3fb',1.4);x.beginPath();x.moveTo(a+.6,b-20);x.quadraticCurveTo(a+6,b-22+w,a+14,b-19);x.lineTo(a+14,b-11);x.quadraticCurveTo(a+6,b-14+w,a+.6,b-11);x.closePath();pt(x,SQC[i],'rgba(0,0,0,.45)',.6);if(at){ln(x,[a+5,b-18.4,a+9.6,b-13],'#10151f',1.1);ln(x,[a+9.6,b-18.4,a+5,b-13],'#10151f',1.1)}else el(x,a+7.4,b-15.8,2.1,2.1,null,'#10151f',1.1)}
  for(const u of team()){const r=u.rv&&S.rel.find(r=>r.id===u.rv);if(!r)continue;const a=X(u.x),b=Y(u.y),c=X(r.x),d=Y(r.y),l=hyp(c-a,d-b),k=REL[r.ty].r?'#ffd36b':'#9ff8f2',i=ICO[u.ty],w=17,h=w*i.height/i.width,v=d-34+(CALM?0:Math.sin(now*3+r.id)*1.4);
   if(l>34){const f=(l-18)/l;x.globalAlpha=.8;x.setLineDash([5,5]);x.lineDashOffset=CALM?0:-now*14;ln(x,[a,b,a+(c-a)*f,b+(d-b)*f],k,1.5);x.setLineDash([]);x.globalAlpha=1}

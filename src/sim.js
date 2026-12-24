@@ -170,7 +170,7 @@ function hurt(e,d,s,x,y){if(e.dead)return;const L=(e.s?S.at:S.th).a;d*=1-.14*L;e
  if(e.s===0){if(e.k==='b'||e.ty==='rec'){if(!S.al||S.t-S.al.t>9)ev('alarm',e.x,e.y,e);S.al={x:e.x,y:e.y,t:S.t}}}else if(e.k==='b'||e.ty==='dro')S.ai.al={x:e.x,y:e.y,t:S.t};
  if(e.ty==='rec'||e.ty==='dro')e.fl=3.5;
  S.bt=Math.min(1,S.bt+.035);
- if(e.hp<=0){e.dead=1;ev('boom',e.x,e.y,e);if(e.s){S.st.kills++;if(e.ty==='colm'){S.st.hives++;S.ai.le-=75;ev('hive',e.x,e.y)}if(e.ty==='obe'){S.ai.maq=S.t+170*DIFF[S.diff].wave;ev('obeDown',e.x,e.y)}}else{S.st.lost++;if(e.ty==='dat'||e.ty==='base')ev('lostB',e.x,e.y,e)}}}
+ if(e.hp<=0){e.dead=1;ev('boom',e.x,e.y,e);if(e.s){S.st.kills++;if(e.ty==='colm'){S.st.hives++;S.ai.le-=75;ev('hive',e.x,e.y)}if(e.ty==='obe'){S.ai.maq=S.t+170*DIFF[S.diff].wave;ev('obeDown',e.x,e.y)}}else{S.st.lost++;if(e.ty==='dat'||e.ty==='base'||e.ty==='ant')ev('lostB',e.x,e.y,e)}}}
 function fire(e,D,g){const s=e.s,L=(s?S.at:S.th).w;let miss=0;if(s===0&&itf[cellOf(g.x,g.y)]>.4&&R()<.35)miss=1;
  e.cd=D.cd*(.92+R()*.16);const a=e.ta,o=e.k==='b'?.5:e.r;
  S.shots.push({x:e.x+Math.cos(a)*o,y:e.y+Math.sin(a)*o-(e.k==='b'?.5:0),g:g.id,tx:g.x+(miss?(R()-.5)*3:0),ty:g.y+(miss?(R()-.5)*3:0),m:miss,d:D.dmg*(1+.2*L)*(e.bo>0?1.5:1)*(e.k==='b'?1+LVU.dmg*(e.lv-1):1),s,k:D.sh,spl:D.spl||0,sp:D.sh==='laser'?22:D.sh==='obus'||D.sh==='espora'?9:13});
@@ -184,7 +184,7 @@ function shots(dt){for(const p of S.shots){const g=ID.get(p.g);if(g&&!g.dead&&!p
  S.shots=S.shots.filter(p=>!p.dead)}
 function pick(e,rng,il,ord){let b=null,bv=1e9;const L=ord&&ord.o==='def';for(const g of S.e){if(g.s===e.s||g.dead)continue;const d=hyp(g.x-e.x,g.y-e.y)-g.r;if(d>rng)continue;
   if(L&&d>UT[e.ty].rng&&hyp(g.x-(ord.ix||ord.x),g.y-(ord.iy||ord.y))>(tac(e.s)>3?13:9))continue;
-  let v=d+(g.k==='b'?(BT[g.ty].dmg?1.5:3.5):0)+(g.ty==='rec'||g.ty==='dro'?1.5:0);if(il>=2)v+=g.hp/g.mh*2.5+(g.id===e.tg?-1:0);if(v<bv){bv=v;b=g}}return b}
+  let v=d+(g.k==='b'?(BT[g.ty].dmg?1.5:3.5):0)+(g.ty==='rec'||g.ty==='dro'?1.5:0);if(il>=2)v+=g.hp/g.mh*2.5+(g.id===e.tg?-1:0);if(ord&&ord.k&&g.id===ord.id)v-=8;if(v<bv){bv=v;b=g}}return b}
 
 function army(u,dt){const D=UT[u.ty],s=u.s,il=(s?S.at:S.th).ai;let o=u.w?{o:'atk',x:u.ox||u.x,y:u.oy||u.y}:(s?S.asq:S.sq)[u.sq]||S.sq[0];if(u.fg===4&&o.al&&o.o==='def'&&!u.w)o={o:'atk',x:o.al[0],y:o.al[1]};
  u.th-=dt;if(u.th<=0){u.th=.3+R()*.15;const g=pick(u,Math.max(D.rng+2.5,7),il,o);u.tg=g?g.id:0;if(u.w){const h=near(u.x,u.y,e=>e.s===0&&e.k==='b');if(h){u.ox=h.x;u.oy=h.y}}}
@@ -195,7 +195,8 @@ function army(u,dt){const D=UT[u.ty],s=u.s,il=(s?S.at:S.th).ai;let o=u.w?{o:'atk
  if(il>=2){if(!u.rt&&u.hp<u.mh*.3)u.rt=1;else if(u.rt&&u.hp>u.mh*.85)u.rt=0}else u.rt=0;
  if(u.rt||(o.o==='ret'&&!u.rv)){const h=home(s,u.x,u.y);if(h){const k=u.id*2.4,x=h.x+Math.cos(k)*3.4,y=h.y+Math.sin(k)*3.4;if(hyp(x-u.x,y-u.y)>.8)steer(u,x,y,dt);return}}
  if(u.rv){const r=S.rel.find(r=>r.id===u.rv);if(!r)u.rv=0;else{if(hyp(r.x-u.x,r.y-u.y)>1.5)steer(u,r.x,r.y,dt);return}}
- if(g&&!hold){if(gd>D.rng*.92){steer(u,g.x,g.y,dt);return}
+ /* El sabotaje dispara de paso, pero no se entretiene hasta llegar */
+ if(g&&!hold&&!(o.k==='sab'&&hyp(g.x-o.x,g.y-o.y)>6)){if(gd>D.rng*.92){steer(u,g.x,g.y,dt);return}
   if(il>=3&&D.rng>4.5&&gd<D.rng*.5&&g.k==='u'){const a=Math.atan2(u.y-g.y,u.x-g.x),x=u.x+Math.cos(a)*2,y=u.y+Math.sin(a)*2;if(!blocked(x,y))steer(u,x,y,dt)}return}
  const c=o.ph===1?o.fl&&u.fg<3&&o.fl[u.fg-1]||[o.hx,o.hy]:[o.x,o.y];let k=u.id*2.4,q=Math.sqrt(u.id%19)*.78,x=c[0]+Math.cos(k)*q,y=c[1]+Math.sin(k)*q;if(o.f&&u.fx){x=u.fx;y=u.fy}
  if(hyp(x-u.x,y-u.y)>.7)steer(u,x,y,dt,pace(u,o,dt))}
@@ -311,12 +312,17 @@ function stasis(x,y){if(S.fst>0)S.fst--;else{if(S.scd>0||S.res[0]<120)return fal
 /* --- Órdenes de escuadrón --- */
 function squads(list,s){for(let i=0;i<list.length;i++){const o=list[i],us=S.e.filter(e=>e.k==='u'&&e.s===s&&e.sq===i&&UT[e.ty].dmg);if(!us.length)continue;let cx=0,cy=0;for(const u of us){cx+=u.x;cy+=u.y}cx/=us.length;cy/=us.length;
   const foe=e=>e.k==='b'&&e.s!==s&&!e.dead;
+  /* Oleada con objetivo cumplido: busca otro igual cerca. Si no hay, el sabotaje vuelve a casa y la caza sigue como un asalto */
+  if(o.o==='atk'&&o.k&&!ID.has(o.id)){const n=prey(o.k,cx,cy);if(n&&hyp(n.x-cx,n.y-cy)<20){o.x=n.x;o.y=n.y;o.id=n.id}else{if(o.k==='sab'){for(const u of us)u.sq=0;o.o='def'}o.k=''}}
   if(o.o==='atk'){if(!S.e.some(e=>e.s!==s&&!e.dead&&hyp(e.x-o.x,e.y-o.y)<4)&&us.some(u=>hyp(u.x-o.x,u.y-o.y)<4)){const n=near(o.x,o.y,foe);if(n&&(s||hyp(n.x-o.x,n.y-o.y)<15)){o.x=n.x;o.y=n.y}else{o.o='def'}}}
   if(o.o==='auto'){const al=s?S.ai.al:S.al;if(al&&S.t-al.t<9){o.x=al.x;o.y=al.y;o.em=1;continue}o.em=0;
    if(us.length<(o.go?4:Math.min(16,8+S.t/60))||S.t<(o.w8||0)){o.go=0;const h=home(s,cx,cy);if(h){o.x=h.x+(W/2>h.x?4:-4);o.y=h.y}continue}
    const ob=S.e.find(e=>e.ty==='obe'&&e.ch>.25),m=S.met.find(m=>hyp(m.x-cx,m.y-cy)<20),n=ob||m||near(cx,cy,foe);if(n){o.go=1;o.x=n.x;o.y=n.y}}}}
 
 /* --- Mente de la colmena --- */
+/* Presa de una oleada especial: 'sab' una antena alejada de las bases, 'caza' un datacenter. La más cercana y, desde el nivel 3, la peor defendida */
+function prey(k,x,y){const v=e=>hyp(e.x-x,e.y-y)*.5+(tac(1)>2?S.e.reduce((a,b)=>a+(!b.s&&b.k==='b'&&armed(b)&&hyp(b.x-e.x,b.y-e.y)<8?dps(b)*.4:0),0):0);
+ return S.e.filter(e=>!e.s&&!e.dead&&e.pr>=1&&(k==='caza'?e.ty==='dat':e.ty==='ant'&&!S.e.some(b=>b.ty==='base'&&hyp(b.x-e.x,b.y-e.y)<7))).sort((a,b)=>v(a)-v(b))[0]}
 function spot(x,y,a,b,r){for(let i=0;i<40;i++){const g=R()*TAU,d=a+R()*(b-a),p=x+Math.cos(g)*d,q=y+Math.sin(g)*d;if(p>3&&q>3&&p<W-3&&q<H-3&&!siteOk(p,q,r))return[p,q]}return null}
 function hive(dt){const D=DIFF[S.diff],A=S.ai,t=S.t,hs=S.e.filter(e=>e.ty==='colm'),ok=hs.filter(h=>h.pr>=1);if(!ok.length)return;
  S.res[1]+=(D.trick+t/900)*dt;const buy=(ty,h,a,b)=>{if(S.res[1]<BT[ty].cost)return null;const p=spot(h.x,h.y,a,b,BT[ty].r);if(!p)return null;S.res[1]-=BT[ty].cost;const e=mkB(ty,p[0],p[1]);ev('grow',p[0],p[1],e);return e};
@@ -337,7 +343,10 @@ function hive(dt){const D=DIFF[S.diff],A=S.ai,t=S.t,hs=S.e.filter(e=>e.ty==='col
  const G=S.asq,al=A.al&&t-A.al.t<8?A.al:null;
  if(al)Object.assign(G[0],{o:'def',x:al.x,y:al.y});else if((t|0)%12===0){const h=obe&&R()<.7?obe:hr,m=near(h.x,h.y,e=>e.k==='b'&&e.s===0);const a=m?Math.atan2(m.y-h.y,m.x-h.x):0;const[x,y]=freeNear(h.x+Math.cos(a)*4,h.y+Math.sin(a)*4);Object.assign(G[0],{o:'def',x,y})}
  const need=4+A.wn*2.1,g=us.filter(u=>u.sq===0);
- if(t>A.wave&&g.length>=need){const n=Math.ceil(g.length*(A.wn?0.72:.8));g.sort(()=>R()-.5).slice(0,n).forEach(u=>{u.sq=1;u.fk=0});const l=g[0],b=near(l.x,l.y,e=>e.s===0&&e.k==='b'&&(R()<.7||e.ty==='dat'));if(b){G[1]={o:'atk',x:b.x,y:b.y};A.wn++;A.wave=t+(62+R()*30)*D.wave;ev('wave',b.x,b.y,n)}}
+ /* Desde el nivel 1 hay sabotajes, con pocos y rápidos, y desde el 2 cazas, con los más fuertes. El sabotaje es un extra: la siguiente llega enseguida. Cada truco se estrena en cuanto se aprende y nunca salen dos seguidas del mismo tipo */
+ if(t>A.wave&&g.length>=need){const l=g.sort(()=>R()-.5)[0],r=R(),tl=S.at.tl,U=A.us||(A.us={});let k=tl&&A.k!=='sab'&&(r<.45||!U.sab)?'sab':tl>1&&A.k!=='caza'&&(r>.5||!U.caza)?'caza':'',b=k&&prey(k,l.x,l.y);if(!b){k='';b=near(l.x,l.y,e=>e.s===0&&e.k==='b'&&(R()<.7||e.ty==='dat'))}
+  const n=k==='sab'?clamp(Math.ceil(g.length*.35),3,6):Math.ceil(g.length*(k?.85:A.wn?.72:.8));if(k)g.sort((a,b)=>k==='sab'?UT[b.ty].sp-UT[a.ty].sp:UT[b.ty].cost-UT[a.ty].cost);
+  if(b){g.slice(0,n).forEach(u=>{u.sq=1;u.fk=0});G[1]={o:'atk',x:b.x,y:b.y,k,id:b.id};A.k=k;U[k]=1;A.wn+=k==='sab'?.1:1;A.wave=t+(62+R()*30)*D.wave*(k==='sab'?.25:1);ev('wave',b.x,b.y,n)}}
  else if(t>A.wave+70*D.wave)A.wave=t-1,A.wn=Math.max(0,A.wn-.5);
  if(!us.some(u=>u.sq===1))G[1].o='def';
  const m=S.met.find(m=>!m.sent);if(m){m.sent=1;const h=home(1,m.x,m.y);if(hyp(h.x-m.x,h.y-m.y)<45){g.slice(0,3+t/160|0).forEach(u=>u.sq=2);G[2]={o:'def',x:m.x,y:m.y};A.back=t+45}}

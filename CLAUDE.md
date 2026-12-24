@@ -36,6 +36,7 @@ node tests/partidas.js   # 12 partidas automáticas sin gráficos, cerca de 1 mi
 - Se construye dentro de la red (`redR`): cerca de edificios propios terminados, y más lejos con antenas (`antR`, según el nivel de IA). Los vehículos no cuentan.
 - `S.ia` es el nivel entrenado e `iaLv()` el que está en marcha, limitado por los datacenters en pie (`iaMax`). `iaNd()` dice cuántos hacen falta para el siguiente paso.
 - La táctica depende del nivel de IA de cada bando (`tac(s)`): `march` y `pace` mantienen junto al grupo y `form` reparte los puestos de defensa. Desde el nivel 3, `assault` lleva las fases del ataque (`ph`) y `guard`, la reserva y la salida al paso. Escriben en la orden del escuadrón (`S.sq`, `S.asq`) lo que `plan` dibuja en `ui.js`.
+- Las oleadas van en `S.asq[1]`: `k` es su tipo (`''` asalto, `'sab'` contra una antena, `'caza'` contra un datacenter) e `id`, el edificio que elige `prey`.
 - La simulación avisa al resto con `ev(nombre, x, y, dato)`. `ui.js` recibe los eventos en `onEv` y los reparte a `VFX` (efectos), `sfx` (sonido) y los avisos en pantalla.
 
 ### Guardado
