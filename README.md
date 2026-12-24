@@ -32,7 +32,8 @@ Abre la página, entra en el menú de compartir del navegador y elige «Añadir 
 | Mandar el ejército | Clic en el mapa | Tocar el mapa |
 | Iniciativa, replegar | Q, E | Botones |
 | Bomba EMP | F | Botón |
-| Abrir un meteorito | Clic y «Enviar un vehículo» | Tocar y «Enviar un vehículo» |
+| Mandar un vehículo a un meteorito | Clic en el meteorito, y otra vez para cancelar | Tocar el meteorito, y otra vez para cancelar |
+| Subir de nivel un edificio | Clic en el edificio | Tocar el edificio |
 | Construir, fabricar | 1 a 5, 6 a 9 | Pestañas |
 | Entrenar la IA | T | Pestaña IA |
 | Cancelar un pedido | Clic derecho en el vehículo | |
@@ -53,3 +54,4 @@ node tests/partidas.js   # partidas automáticas sin gráficos
 - `src/audio.js`: música y sonidos
 - `src/ui.js`: controles, menús y bucle principal
 - `src/page.html`: estructura y estilos
+- `CHANGELOG.md`: registro de versiones; la primera es la que aparece en la portada

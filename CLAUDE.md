@@ -50,4 +50,5 @@ node tests/partidas.js   # 12 partidas automáticas sin gráficos, cerca de 1 mi
 - Todo en español: textos del juego, comentarios, documentación y mensajes de commit.
 - Código compacto: nombres cortos, varias sentencias por línea y pocos comentarios. Mantén ese estilo y no reformatees lo que no cambies.
 - Los commits describen el cambio que nota el jugador, en una frase.
+- Cada cambio que note el jugador sube la versión: añade una entrada arriba en `CHANGELOG.md` (`## X.Y.Z (AAAA-MM-DD)`). `build.py` toma de ahí el número que se ve en la portada. Z para arreglos, Y para novedades, X si las partidas guardadas dejan de servir.
 - Si cambian los controles o las funciones, actualiza `README.md`.

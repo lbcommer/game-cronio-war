@@ -62,7 +62,11 @@ function openRel(r,s){S.rel=S.rel.filter(o=>o!==r);const{x,y}=r,near_=S.e.filter
  ev('relic',x,y,{k,v,s,r:!!(REL[r.ty]||{}).r})}
 function relics(dt){for(const r of S.rel.slice()){let a=0,b=0;for(const e of S.e)if(e.k==='u'&&!e.dead&&UT[e.ty].dmg&&hyp(e.x-r.x,e.y-r.y)<2.2)e.s?b++:a++;
   if(a&&b)continue;if(!a&&!b){r.pr=Math.max(0,r.pr-dt/6);continue}const s=a?0:1;if(r.s!==s){r.s=s;r.pr=0}const o=r.pr;r.pr+=dt/3.6;if((o*5|0)!==(r.pr*5|0)&&!s)ev('crack',r.x,r.y,r.pr);if(r.pr>=1)openRel(r,s)}}
-function scout(r,s){let b=null,bd=1e9;for(const e of S.e){if(e.k!=='u'||e.s!==s||e.dead||e.w||!UT[e.ty].dmg||e.rv||(s&&e.sq===1))continue;const d=hyp(e.x-r.x,e.y-r.y)/UT[e.ty].sp;if(d<bd){bd=d;b=e}}if(b)b.rv=r.id;return b}
+/* Segundos de camino. Qué tiene ocupado a un vehículo: 'x' explora, 'c' combate, 'r' se repara */
+const eta=(u,r)=>Math.max(hyp(u.x-r.x,u.y-r.y),flow(cellOf(r.x,r.y))[cellOf(u.x,u.y)])/UT[u.ty].sp;
+const busy=u=>{if(u.rv)return'x';if(u.rt)return'r';const g=ID.get(u.tg);return g&&!g.dead?'c':''};
+/* Los tuyos: solo los libres, y a igual camino antes los baratos */
+function scout(r,s){let b=null,bd=1e9;for(const e of S.e){if(e.k!=='u'||e.s!==s||e.dead||e.w||!UT[e.ty].dmg||e.rv||(s?e.sq===1:busy(e)))continue;const d=s?hyp(e.x-r.x,e.y-r.y)/UT[e.ty].sp:eta(e,r)*(1+UT[e.ty].cost/150);if(d<bd){bd=d;b=e}}if(b)b.rv=r.id;return b}
 
 let S=null,MAP=null,ID=new Map();
 const infl=new Float32Array(N),itf=new Float32Array(N),force=new Float32Array(N),cn=new Float32Array(N);
@@ -164,7 +168,7 @@ function hurt(e,d,s,x,y){if(e.dead)return;const L=(e.s?S.at:S.th).a;d*=1-.14*L;e
  if(e.hp<=0){e.dead=1;ev('boom',e.x,e.y,e);if(e.s){S.st.kills++;if(e.ty==='colm'){S.st.hives++;ev('hive',e.x,e.y)}if(e.ty==='obe'){S.ai.maq=S.t+170*DIFF[S.diff].wave;ev('obeDown',e.x,e.y)}}else{S.st.lost++;if(e.ty==='dat'||e.ty==='base')ev('lostB',e.x,e.y,e)}}}
 function fire(e,D,g){const s=e.s,L=(s?S.at:S.th).w;let miss=0;if(s===0&&itf[cellOf(g.x,g.y)]>.4&&R()<.35)miss=1;
  e.cd=D.cd*(.92+R()*.16);const a=e.ta,o=e.k==='b'?.5:e.r;
- S.shots.push({x:e.x+Math.cos(a)*o,y:e.y+Math.sin(a)*o-(e.k==='b'?.5:0),g:g.id,tx:g.x+(miss?(R()-.5)*3:0),ty:g.y+(miss?(R()-.5)*3:0),m:miss,d:D.dmg*(1+.2*L)*(e.bo>0?1.5:1)*(e.k==='b'?1+.25*(e.lv-1):1),s,k:D.sh,spl:D.spl||0,sp:D.sh==='laser'?22:D.sh==='obus'||D.sh==='espora'?9:13});
+ S.shots.push({x:e.x+Math.cos(a)*o,y:e.y+Math.sin(a)*o-(e.k==='b'?.5:0),g:g.id,tx:g.x+(miss?(R()-.5)*3:0),ty:g.y+(miss?(R()-.5)*3:0),m:miss,d:D.dmg*(1+.2*L)*(e.bo>0?1.5:1)*(e.k==='b'?1+LVU.dmg*(e.lv-1):1),s,k:D.sh,spl:D.spl||0,sp:D.sh==='laser'?22:D.sh==='obus'||D.sh==='espora'?9:13});
  e.fz=.1;ev('shot',e.x,e.y,e)}
 function shots(dt){for(const p of S.shots){const g=ID.get(p.g);if(g&&!g.dead&&!p.m){p.tx=g.x;p.ty=g.y}
   if(frozen(p.x,p.y))continue;
@@ -183,7 +187,7 @@ function army(u,dt){const D=UT[u.ty],s=u.s,il=(s?S.at:S.th).ai,o=u.w?{o:'atk',x:
  const gd=g?hyp(g.x-u.x,g.y-u.y)-g.r:99;
  if(g){u.ta=turn(u.ta,Math.atan2(g.y-u.y,g.x-u.x),dt*9);if(gd<=D.rng&&u.cd<=0)fire(u,D,g)}else u.ta=turn(u.ta,u.a,dt*4);
  if(il>=2){if(!u.rt&&u.hp<u.mh*.3)u.rt=1;else if(u.rt&&u.hp>u.mh*.85)u.rt=0}else u.rt=0;
- if(u.rt||o.o==='ret'){const h=home(s,u.x,u.y);if(h){const k=u.id*2.4,x=h.x+Math.cos(k)*3.4,y=h.y+Math.sin(k)*3.4;if(hyp(x-u.x,y-u.y)>.8)steer(u,x,y,dt);return}}
+ if(u.rt||(o.o==='ret'&&!u.rv)){const h=home(s,u.x,u.y);if(h){const k=u.id*2.4,x=h.x+Math.cos(k)*3.4,y=h.y+Math.sin(k)*3.4;if(hyp(x-u.x,y-u.y)>.8)steer(u,x,y,dt);return}}
  if(u.rv){const r=S.rel.find(r=>r.id===u.rv);if(!r)u.rv=0;else{if(hyp(r.x-u.x,r.y-u.y)>1.5)steer(u,r.x,r.y,dt);return}}
  if(g){if(gd>D.rng*.92){steer(u,g.x,g.y,dt);return}
   if(il>=3&&D.rng>4.5&&gd<D.rng*.5&&g.k==='u'){const a=Math.atan2(u.y-g.y,u.x-g.x),x=u.x+Math.cos(a)*2,y=u.y+Math.sin(a)*2;if(!blocked(x,y))steer(u,x,y,dt)}return}
@@ -208,7 +212,7 @@ function harvest(u,dt){const cap=u.s?14*DIFF[S.diff].inc:17*(1+.25*S.th.x);u.ta=
 
 /* --- Edificios --- */
 function build(b,dt){const D=BT[b.ty];if(b.pr<1){b.pr=Math.min(1,b.pr+dt/D.bt);b.hp=Math.min(b.mh,b.hp+b.mh*.85*dt/D.bt);if(b.pr>=1)ev('done',b.x,b.y,b);return}
- if(b.q.length){const U=UT[b.q[0]];b.qt+=dt/U.bt*(1+.3*(b.lv-1))*(b.s?1:S.th.p);if(b.qt>=1){b.qt=0;const ty=b.q.shift(),a=R()*TAU,[x,y]=freeNear(b.x+Math.cos(a)*(b.r+.6),b.y+Math.sin(a)*(b.r+.6));const u=mkU(ty,x,y,0);u.a=a;ev('born',x,y,u)}}
+ if(b.q.length){const U=UT[b.q[0]];b.qt+=dt/U.bt*(1+LVU.sp*(b.lv-1))*(b.s?1:S.th.p);if(b.qt>=1){b.qt=0;const ty=b.q.shift(),a=R()*TAU,[x,y]=freeNear(b.x+Math.cos(a)*(b.r+.6),b.y+Math.sin(a)*(b.r+.6));const u=mkU(ty,x,y,0);u.a=a;ev('born',x,y,u)}}
  if(D.dmg&&true){b.th=(b.th||0)-dt;if(b.th<=0){b.th=.3;const g=pick({...b,tg:b.tg},D.rng,2);b.tg=g?g.id:0}const g=ID.get(b.tg);if(g&&!g.dead){b.ta=turn(b.ta,Math.atan2(g.y-b.y,g.x-b.x),dt*8);if(b.cd<=0&&hyp(g.x-b.x,g.y-b.y)-g.r<=D.rng)fire(b,D,g)}else b.ta+=dt*.25}
  if(b.ty==='colm')b.gr=Math.min(b.gr+dt*.05,8+b.lv*2.6);
  if(b.ty==='obe'){b.ch+=dt/DIFF[S.diff].charge*(.8+.1*count('colm'));if(b.ch>=1){b.ch=1;end('control')}}
@@ -243,8 +247,10 @@ function train(ty,s=0){const D=UT[ty],src=ty==='rec'?'base':ty==='dro'?'colm':s?
  let b=null;for(const e of S.e)if(e.ty===src&&e.pr>=1&&e.q.length<8&&(!b||e.q.length<b.q.length))b=e;
  if(!b)return src==='fab'?(count('fab')?'La fábrica no da abasto':'Necesitas una fábrica'):'No hay hueco en la cola';S.res[s]-=D.cost;b.q.push(ty);return''}
 function untrain(ty){let b=null,j=-1;for(const e of S.e)if(e.q&&!e.s){const i=e.q.lastIndexOf(ty);if(i>=0&&(!b||e.q.length>b.q.length)){b=e;j=i}}if(!b)return false;b.q.splice(j,1);if(j===0)b.qt=0;S.res[0]+=UT[ty].cost;return true}
+/* Lo que suma cada nivel de un edificio */
+const LVU={hp:.4,dmg:.25,sp:.3},lvHp=(ty,l)=>Math.round(BT[ty].hp*(1+LVU.hp*(l-1)));
 const lvCost=b=>b.ty==='base'?[250,420][b.lv-1]:b.ty==='fab'?[160,260][b.lv-1]:b.ty==='tor'?[90,150][b.lv-1]:0;
-function levelUp(b){const c=lvCost(b);if(!c||S.res[0]<c)return false;S.res[0]-=c;b.lv++;const k=b.hp/b.mh;b.mh=Math.round(BT[b.ty].hp*(1+.4*(b.lv-1)));b.hp=b.mh*Math.min(1,k+.25);ev('done',b.x,b.y,b);return true}
+function levelUp(b){const c=lvCost(b);if(!c||S.res[0]<c)return false;S.res[0]-=c;b.lv++;const k=b.hp/b.mh;b.mh=lvHp(b.ty,b.lv);b.hp=b.mh*Math.min(1,k+.25);ev('lvl',b.x,b.y,b);return true}
 function stasis(x,y){if(S.fst>0)S.fst--;else{if(S.scd>0||S.res[0]<120)return false;S.res[0]-=120;S.scd=50}S.stz.push({x,y,r:5,t:11,m:11});ev('stasis',x,y);return true}
 
 /* --- Órdenes de escuadrón --- */

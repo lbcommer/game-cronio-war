@@ -1,10 +1,14 @@
 """Une src/ en un único index.html, sin dependencias."""
 from pathlib import Path
+import re
 
 root = Path(__file__).parent
 src = root / "src"
 js = "\n".join((src / f).read_text(encoding="utf-8") for f in ("sim.js", "gfx.js", "audio.js", "ui.js"))
 page = (src / "page.html").read_text(encoding="utf-8").replace("/*JS*/", js)
+# La versión es la primera de CHANGELOG.md
+ver = re.search(r"^## (\d+\.\d+\.\d+)\b", (root / "CHANGELOG.md").read_text(encoding="utf-8"), re.M).group(1)
+page = page.replace("<!--VERSION-->", ver)
 head, body = page.split("</style>", 1)
 head += "</style>"
 meta = """<!doctype html>
@@ -25,4 +29,4 @@ meta = """<!doctype html>
 <style>body{margin:0}[hidden]{display:none!important}</style>
 """
 (root / "index.html").write_text(meta + head + "\n</head>\n<body>" + body + "\n</body>\n</html>\n", encoding="utf-8")
-print("index.html generado")
+print(f"index.html generado, versión {ver}")

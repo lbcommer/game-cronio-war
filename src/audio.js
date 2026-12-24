@@ -76,6 +76,7 @@ function sfx(k,x,y,e){const c=AU.c;if(!c||!AU.on||c.state!=='running')return;con
  case'relic':if(e.k==='nido'){Z({w:'sawtooth',f:330,e:110,d:.8,g:.2,fm:[27,90],c:2200,r:1});N({ft:'bandpass',c:700,ce:2400,d:.6,g:.2,q:6,r:1})}else{(e.r?[0,4,7,11,14,19,23]:[0,4,7,12]).forEach((n,i)=>{Z({t:i*.075,w:'triangle',f:mf(74+n),d:.9,g:.15,r:1});Z({t:i*.075,f:mf(86+n),d:.4,g:.06,r:1})});N({c:3000,ce:200,d:.5,g:.25,r:1})}break;
  case'meteor':N({c:3000,ce:50,d:1.7,g:.6,r:1});Z({f:80,e:20,d:1.5,g:.6,r:1});[0,1,2,3].forEach(i=>Z({t:.3+i*.09,f:mf(88+[0,4,7,11][i]),d:.6,g:.05,r:1}));break;
  case'place':case'done':Z({w:'triangle',f:330,d:.12,g:.14});Z({t:.09,w:'triangle',f:k==='done'?660:440,d:.2,g:.14,r:1});N({ft:'bandpass',c:2400,d:.05,g:.08});break;
+ case'lvl':[0,4,7,12].forEach((n,i)=>Z({t:i*.07,w:'triangle',f:mf(67+n),d:.4,g:.13,r:1}));N({t:.2,ft:'highpass',c:4200,d:.5,g:.06,r:1});break;
  case'grow':Z({f:90,e:170,d:.7,g:.18,fm:[14,40],r:1});N({ft:'bandpass',c:260,ce:700,d:.6,g:.12,q:6});break;
  case'train':[0,3,7,12].forEach((n,i)=>Z({t:i*.07,w:'triangle',f:mf(69+n),d:.35,g:.11,r:1}));break;
  case'stasis':Z({f:2400,e:180,d:1.3,g:.2,r:1});Z({f:2412,e:90,d:1.6,g:.16,r:1});N({ft:'highpass',c:3000,d:.9,g:.12,r:1});break;
