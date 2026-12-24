@@ -2,6 +2,10 @@
 
 La primera versión de esta lista es la que se ve en la portada del juego: `build.py` la lee de aquí.
 
+## 1.1.1 (2026-12-24)
+
+- En el móvil, tocar fuera del menú de construir, vehículos o IA siempre lo cierra. Si el toque es en el mapa, no da ninguna orden.
+
 ## 1.1.0 (2026-12-24)
 
 - Al elegir una base, una fábrica o una torreta se ve qué se gana al subirla de nivel, con el antes y el después.

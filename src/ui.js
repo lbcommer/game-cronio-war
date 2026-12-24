@@ -43,6 +43,8 @@ const TABS={con:'Construir',uni:'Vehículos',ia:'IA'},TI={con:'fab',uni:'tit',ia
 function tabs(){$('tabs').innerHTML='';for(const k in TABS){const b=document.createElement('button');b.id='t-'+k;b.setAttribute('aria-label',TABS[k]);b.setAttribute('aria-pressed',G.tab===k&&!(PH.matches&&G.shut));if(k==='ia')b.innerHTML='<i class="ring"><b></b></i>';else b.append(pic(TI[k]));if(k==='uni')b.insertAdjacentHTML('beforeend','<span class="k"></span>');b.onclick=()=>{sfx('ui');openTab(k,PH.matches&&!G.shut&&G.tab===k)};$('tabs').append(b)}}
 const LS=matchMedia('(max-height:560px) and (min-width:561px)');
 function openTab(k,shut){G.tab=k;G.shut=!!shut;app.classList.toggle('shut',G.shut);if(!shut&&PH.matches){G.sel=0;panel()}tip();tabs();cards()}
+/* Móvil: tocar fuera del menú abierto lo cierra. En el mapa lo hace tap(), y ese toque no da órdenes */
+addEventListener('click',e=>{if(PH.matches&&!G.shut&&!G.demo&&!G.mode&&e.target!==cv&&!e.target.closest('#tabs,#cards,#tip'))openTab(G.tab,true)},true);
 function relayout(){const h=$('body2');if($('army').parentNode!==h)h.append($('army'));if(S&&!G.demo)openTab(G.tab,PH.matches&&G.shut)}
 function pads(){const t=$('top').offsetHeight,d=$('dock').offsetHeight;PAD.t=t;PAD.b=d;app.style.setProperty('--tp',t+'px');const k=stage.getBoundingClientRect().bottom-$('body2').getBoundingClientRect().top;if(!PH.matches)PAD.b=k;if(LS.matches)PAD.b=20;app.style.setProperty('--dk',d+'px');app.style.setProperty('--bk',k+'px')}
 const shown=()=>PH.matches?LIST[G.tab]:[...LIST.con,...LIST.uni],KEYS={base:'1',fab:'2',tor:'3',ant:'4',dat:'5',rec:'6',lin:'7',tit:'8',col:'9',ia:'T',auto:'Q',ret:'E',emp:'F'};
@@ -183,9 +185,9 @@ for(const k of['gesturestart','gesturechange'])addEventListener(k,e=>e.preventDe
 stage.addEventListener('wheel',e=>{if(G.demo)return;e.preventDefault();setZoom(cam.z*Math.exp(-e.deltaY*.0014),e.offsetX,e.offsetY)},{passive:false});
 function smart(x,y){if(S.over)return;if(G.mode){setMode(null);return}const f=S.e.some(e=>e.s&&hyp(e.x-x,e.y-y)<e.r+1.2);command(f||infl[cellOf(x,y)]<-25?'atk':'def',x,y)}
 function tap(x,y){if(S.over){if(G.fin&&!G.fin.done)showEnd();return}const m=G.mode;if(m){if(m.k==='build'&&G.touch){G.hov=[x,y];ghostUI();return}if(m.k==='build'){const e=canPlace(m.ty,x,y);if(e){no(e);return}place(m.ty,x,y);if(!(m.ty==='tor'&&S.res[0]>=BT.tor.cost))setMode(null)}else if(stasis(x,y))setMode(null);hud(true);return}
- const had=G.sel||(PH.matches&&!G.shut);
- const rl=S.rel.find(r=>hyp(r.x-x,r.y-y)<1.4);if(rl){if(PH.matches&&!G.shut)openTab(G.tab,true);G.sel=0;panel();send(rl);return}
- const b=near(x,y,e=>e.k==='b'&&hyp(e.x-x,e.y-.5-y)<e.r+.7);if(b&&b.s){if(team().length){G.sel=0;command('atk',b.x,b.y);panel();return}}G.sel=0;if(PH.matches&&!G.shut)openTab(G.tab,true);if(b){sfx('ui');G.sel=b.id}else if(!had)smart(x,y);panel()}
+ if(PH.matches&&!G.shut){openTab(G.tab,true);return}const had=G.sel;
+ const rl=S.rel.find(r=>hyp(r.x-x,r.y-y)<1.4);if(rl){G.sel=0;panel();send(rl);return}
+ const b=near(x,y,e=>e.k==='b'&&hyp(e.x-x,e.y-.5-y)<e.r+.7);if(b&&b.s){if(team().length){G.sel=0;command('atk',b.x,b.y);panel();return}}G.sel=0;if(b){sfx('ui');G.sel=b.id}else if(!had)smart(x,y);panel()}
 {const m=$('map');const go=e=>{if(pin)return;const r=m.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(e.button===2){smart(x,y);m._o=1;return}if(m._o)return;cam.tx=null;cam.x=x*T;cam.y=y*T;limit()};m.onpointerdown=e=>{m._o=0;m.setPointerCapture(e.pointerId);go(e)};m.onpointermove=e=>{if(e.buttons&1)go(e)};m.oncontextmenu=e=>e.preventDefault()}
 const KEY=new Set();
 addEventListener('keydown',e=>{if(G.demo||e.ctrlKey||e.metaKey||e.altKey||/INPUT/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(/^arrow|^[wasd]$/.test(k)){KEY.add(k);e.preventDefault();return}if(e.repeat||S.over)return;
