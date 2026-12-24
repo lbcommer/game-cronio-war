@@ -168,7 +168,9 @@ let parts=[],rings=[],floats=[],shake=0,flash=0,now=0,itS=new Float32Array(N),fT
 function size(){const r=cv.getBoundingClientRect();vw=r.width;vh=r.height;dpr=Math.min(3,Math.max(1,devicePixelRatio||1))*QS;dpr=Math.min(dpr,Math.sqrt(4.4e6/Math.max(1,vw*vh)));cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);gb.width=cv.width>>1;gb.height=cv.height>>1;pickQ(true)}
 const alloc=()=>{};
 function pickQ(f){const k=cam.z*dpr,q=[1.5,2.2,3,4,5,6.5,9,13].find(v=>v>=k*.96)||13;if(q===Q){qW=q;return}if(f){Q=qW=q;return}if(q!==qW){qW=q;qT=now}else if(now-qT>.18)Q=q}
-function setZoom(z,px=vw/2,py=vh/2){const a=toWorld(px,py);cam.z=clamp(z,Math.max(.8,Math.min(vw/WW,vh/HH)),5);const b=toWorld(px,py);cam.x+=(a[0]-b[0])*T;cam.y+=(a[1]-b[1])*T;limit()}
+/* Vista normal, y como mucho el doble de cerca */
+const Z0=()=>vw<800||vh<561?4/3:1.6;
+function setZoom(z,px=vw/2,py=vh/2,soft){if(!soft)cam.tz=null;const a=toWorld(px,py);cam.z=clamp(z,Math.max(.8,Math.min(vw/WW,vh/HH)),Z0()*2);const b=toWorld(px,py);cam.x+=(a[0]-b[0])*T;cam.y+=(a[1]-b[1])*T;limit()}
 const toWorld=(px,py)=>[(cam.x+(px-vw/2)/cam.z)/T,(cam.y+(py-vh/2)/cam.z)/T];
 function limit(){const a=vw/2/cam.z,b=vh/2/cam.z,m=70/cam.z;cam.x=a*2>WW?WW/2:clamp(cam.x,a-m,WW-a+m);const p=(PAD.t+PAD.b+40)/cam.z;cam.y=b*2-p>HH?HH/2+(PAD.b-PAD.t)/2/cam.z:clamp(cam.y,b-(PAD.t+20)/cam.z,HH-b+(PAD.b+20)/cam.z)}
 const goTo=(x,y)=>{cam.tx=x*T;cam.ty=y*T};
@@ -198,6 +200,7 @@ const add=()=>cx.globalCompositeOperation='lighter',nor=()=>cx.globalCompositeOp
 const key=e=>{const k=e.ty;return k==='base'||k==='fab'||k==='tor'||k==='colm'?k+Math.min(3,e.lv):k};
 
 function draw(dt,UIx){now+=dt;frames++;
+ if(cam.tz){const[z,x,y]=cam.tz,d=z-cam.z;if(Math.abs(d)<.01){setZoom(z,x,y)}else setZoom(cam.z+d*(1-Math.exp(-dt*12)),x,y,true)}
  if(cam.tx!=null){const k=1-Math.exp(-dt*9);cam.x+=(cam.tx-cam.x)*k;cam.y+=(cam.ty-cam.y)*k;if(hyp(cam.tx-cam.x,cam.ty-cam.y)<1)cam.tx=null;limit()}pickQ();
  for(let i=0;i<N;i++)itS[i]+=(itf[i]-itS[i])*Math.min(1,dt*3);fT-=dt;if(fT<=0){fT=.2;fields()}
  shake*=Math.exp(-dt*7);const sx=shake>.2?(Math.random()-.5)*shake:0,sy=shake>.2?(Math.random()-.5)*shake:0;

@@ -223,7 +223,7 @@ html,body,#app,#app *{touch-action:pan-x pan-y}html,body{overscroll-behavior:non
     <li>Hay meteoritos antiguos enterrados con sorpresas dentro, buenas y malas. Tócalos para mandar un vehículo a abrirlos. Los dorados guardan algo valioso. Los alienígenas también los buscan.</li>
     <li>El datacenter enciende tu IA. Cada nivel mejora a la vez el ataque, el blindaje, la extracción, las fábricas y la coordinación. Si pierdes todos tus datacenters, se apaga.</li>
     <li>La bomba EMP congela todo en una zona durante 11 segundos, también la mente colmena.</li>
-    <li>Móvil: arrastra para moverte y pellizca para acercar. La velocidad y el sonido están en la pausa. Ordenador: arrastra o WASD, rueda para acercar, Q iniciativa, E replegar, F bomba EMP, 1 a 9 construir y fabricar, T entrenar la IA, espacio pausa. Clic derecho en un vehículo de la consola cancela el último pedido.</li>
+    <li>Móvil: arrastra para moverte, pellizca para acercar y toca dos veces el suelo para volver a la vista normal. La velocidad y el sonido están en la pausa. Ordenador: arrastra o WASD, rueda para acercar, Q iniciativa, E replegar, F bomba EMP, 1 a 9 construir y fabricar, T entrenar la IA, espacio pausa. Clic derecho en un vehículo de la consola cancela el último pedido.</li>
    </ul></details></div></div>
   <div id="fb" hidden><div><b id="ft"></b><span id="fs"></span></div><button id="fr">Resumen</button><button id="fm">Menú</button><button id="fa">Otra partida</button></div>
   <div id="pm" class="ov" hidden><div class="box"><h2>Pausa</h2><div class="acts"><button class="big" id="pr">Continuar</button><button id="ps">Velocidad 1x</button><button id="pn">Sonido</button><button id="pg">Mostrar la guía</button><button id="pq">Menú principal</button></div></div></div>
@@ -722,7 +722,9 @@ let parts=[],rings=[],floats=[],shake=0,flash=0,now=0,itS=new Float32Array(N),fT
 function size(){const r=cv.getBoundingClientRect();vw=r.width;vh=r.height;dpr=Math.min(3,Math.max(1,devicePixelRatio||1))*QS;dpr=Math.min(dpr,Math.sqrt(4.4e6/Math.max(1,vw*vh)));cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);gb.width=cv.width>>1;gb.height=cv.height>>1;pickQ(true)}
 const alloc=()=>{};
 function pickQ(f){const k=cam.z*dpr,q=[1.5,2.2,3,4,5,6.5,9,13].find(v=>v>=k*.96)||13;if(q===Q){qW=q;return}if(f){Q=qW=q;return}if(q!==qW){qW=q;qT=now}else if(now-qT>.18)Q=q}
-function setZoom(z,px=vw/2,py=vh/2){const a=toWorld(px,py);cam.z=clamp(z,Math.max(.8,Math.min(vw/WW,vh/HH)),5);const b=toWorld(px,py);cam.x+=(a[0]-b[0])*T;cam.y+=(a[1]-b[1])*T;limit()}
+/* Vista normal, y como mucho el doble de cerca */
+const Z0=()=>vw<800||vh<561?4/3:1.6;
+function setZoom(z,px=vw/2,py=vh/2,soft){if(!soft)cam.tz=null;const a=toWorld(px,py);cam.z=clamp(z,Math.max(.8,Math.min(vw/WW,vh/HH)),Z0()*2);const b=toWorld(px,py);cam.x+=(a[0]-b[0])*T;cam.y+=(a[1]-b[1])*T;limit()}
 const toWorld=(px,py)=>[(cam.x+(px-vw/2)/cam.z)/T,(cam.y+(py-vh/2)/cam.z)/T];
 function limit(){const a=vw/2/cam.z,b=vh/2/cam.z,m=70/cam.z;cam.x=a*2>WW?WW/2:clamp(cam.x,a-m,WW-a+m);const p=(PAD.t+PAD.b+40)/cam.z;cam.y=b*2-p>HH?HH/2+(PAD.b-PAD.t)/2/cam.z:clamp(cam.y,b-(PAD.t+20)/cam.z,HH-b+(PAD.b+20)/cam.z)}
 const goTo=(x,y)=>{cam.tx=x*T;cam.ty=y*T};
@@ -752,6 +754,7 @@ const add=()=>cx.globalCompositeOperation='lighter',nor=()=>cx.globalCompositeOp
 const key=e=>{const k=e.ty;return k==='base'||k==='fab'||k==='tor'||k==='colm'?k+Math.min(3,e.lv):k};
 
 function draw(dt,UIx){now+=dt;frames++;
+ if(cam.tz){const[z,x,y]=cam.tz,d=z-cam.z;if(Math.abs(d)<.01){setZoom(z,x,y)}else setZoom(cam.z+d*(1-Math.exp(-dt*12)),x,y,true)}
  if(cam.tx!=null){const k=1-Math.exp(-dt*9);cam.x+=(cam.tx-cam.x)*k;cam.y+=(cam.ty-cam.y)*k;if(hyp(cam.tx-cam.x,cam.ty-cam.y)<1)cam.tx=null;limit()}pickQ();
  for(let i=0;i<N;i++)itS[i]+=(itf[i]-itS[i])*Math.min(1,dt*3);fT-=dt;if(fT<=0){fT=.2;fields()}
  shake*=Math.exp(-dt*7);const sx=shake>.2?(Math.random()-.5)*shake:0,sy=shake>.2?(Math.random()-.5)*shake:0;
@@ -1038,8 +1041,14 @@ const setSnd=v=>{mute(v);$('bm').innerHTML=v?PI.s:PI.n;$('bm').setAttribute('ari
 const PT=new Map();let drag=null,pin=null;
 cv.onpointerdown=e=>{audioOn();if(G.demo)return;cv.setPointerCapture(e.pointerId);PT.set(e.pointerId,[e.offsetX,e.offsetY]);const w=toWorld(e.offsetX,e.offsetY),gm=G.touch&&G.mode&&G.mode.k==='build';if(!gm)G.hov=w;if(pin)return;if(e.button===2)smart(...w);else{drag={x:e.offsetX,y:e.offsetY,cx:cam.x,cy:cam.y,mv:0,gh:gm&&G.hov&&hyp(G.hov[0]-w[0],G.hov[1]-w[1])<2.2?[...G.hov]:null}}};
 cv.onpointermove=e=>{if(!(G.touch&&G.mode&&G.mode.k==='build'))G.hov=toWorld(e.offsetX,e.offsetY);if(!PT.has(e.pointerId))return;PT.set(e.pointerId,[e.offsetX,e.offsetY]);if(pin)return;
- if(drag){const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;if(hyp(dx,dy)>7&&!drag.mv)drag.mv=1;if(drag.gh&&drag.mv){G.hov=[drag.gh[0]+dx/cam.z/T,drag.gh[1]+dy/cam.z/T];ghostUI();return}if(drag.mv===1){cam.tx=null;cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;limit()}}};
-cv.onpointerup=cv.onpointercancel=e=>{PT.delete(e.pointerId);if(pin)return;if(drag&&!drag.mv&&e.type==='pointerup')tap(...toWorld(e.offsetX,e.offsetY),e.pointerType);drag=null};
+ if(drag){const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;if(hyp(dx,dy)>7&&!drag.mv)drag.mv=1;if(drag.gh&&drag.mv){G.hov=[drag.gh[0]+dx/cam.z/T,drag.gh[1]+dy/cam.z/T];ghostUI();return}if(drag.mv===1){cam.tx=cam.tz=null;cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;limit()}}};
+cv.onpointerup=cv.onpointercancel=e=>{PT.delete(e.pointerId);if(pin)return;if(drag&&!drag.mv&&e.type==='pointerup'&&!twice(e))tap(...toWorld(e.offsetX,e.offsetY),e.pointerType);drag=null};
+/* Doble toque en terreno libre: vuelve a la vista normal y deshace la orden que dio el primer toque. Con la vista ya normal no hace nada especial */
+let LT=null;
+function twice(e){const n=e.timeStamp,X=e.offsetX,Y=e.offsetY,[x,y]=toWorld(X,Y),p=LT;LT=null;
+ if(G.mode||S.rel.some(r=>hyp(r.x-x,r.y-y)<1.4)||near(x,y,e=>e.k==='b'&&hyp(e.x-x,e.y-.5-y)<e.r+.7)||S.e.some(e=>e.s&&hyp(e.x-x,e.y-y)<e.r+1.2)||Math.abs(cam.z/Z0()-1)<.06)return false;
+ if(p&&p.S===S&&n-p.n<330&&hyp(p.X-X,p.Y-Y)<32){if(S.st.cmd>p.cmd){S.sq[0]=p.sq;S.st.cmd=p.cmd;for(const[u,v]of p.rv)u.rv=v;G.ping=null;G.gi=p.gi}cam.tx=null;if(CALM)setZoom(Z0(),X,Y);else cam.tz=[Z0(),X,Y];hud(true);return true}
+ LT={S,n,X,Y,sq:{...S.sq[0]},cmd:S.st.cmd,gi:G.gi,rv:team().map(u=>[u,u.rv])};return false}
 cv.onpointerleave=()=>{if(!PT.size&&!G.touch)G.hov=null};cv.oncontextmenu=e=>e.preventDefault();
 /* Pellizco: cuentan todos los dedos de la pantalla, también los que caen sobre un botón o el minimapa, y nunca amplía la página */
 {let c0=null,off=0;const o={passive:false,capture:true},at=t=>{const r=cv.getBoundingClientRect();return[t.clientX-r.left,t.clientY-r.top]},two=e=>{const a=at(e.touches[0]),b=at(e.touches[1]);return[Math.max(20,hyp(a[0]-b[0],a[1]-b[1])),(a[0]+b[0])/2,(a[1]+b[1])/2]},free=()=>!G.demo&&['menu','pm','end'].every(k=>$(k).hidden);
@@ -1076,7 +1085,7 @@ function fakes(dt){for(const f of G.fakes){f.t-=dt;f.x+=Math.cos(f.a)*1.4*dt;f.y
 /* Partida */
 function begin(d){store.set('gc-diff',d);newGame(d);paintTerrain();enter();cam.x=MAP.A.x*T;cam.y=MAP.A.y*T;edge();G.gi=0;G.guide=true;toast('Aterrizaje enemigo confirmado al otro lado del mapa','alien',MAP.B.x,MAP.B.y,9000);save()}
 const edge=()=>{const a=vw/2/cam.z;if(vw>799&&a*2<WW)cam.x=clamp(cam.x,a,WW-a)};
-function enter(){G.demo=false;G.sel=G.rl=0;G.mode=null;G.gain=[];parts=[];itS.set(itf);app.classList.remove('title','ended','aiming','hassel');G.fin=null;G.at=null;$('fb').hidden=true;$('menu').hidden=true;$('end').hidden=true;$('pm').hidden=true;$('mode').hidden=true;$('toasts').innerHTML='';size();setZoom(vw<800||vh<561?4/3:1.6);limit();setPause(false);armyUI();G.shut=PH.matches;relayout();pads();hud(true)}
+function enter(){G.demo=false;G.sel=G.rl=0;G.mode=null;G.gain=[];parts=[];itS.set(itf);app.classList.remove('title','ended','aiming','hassel');G.fin=null;G.at=null;$('fb').hidden=true;$('menu').hidden=true;$('end').hidden=true;$('pm').hidden=true;$('mode').hidden=true;$('toasts').innerHTML='';size();setZoom(Z0());limit();setPause(false);armyUI();G.shut=PH.matches;relayout();pads();hud(true)}
 const saved=()=>JSON.stringify({j:pack(),f:enc(infl),gi:G.gi,g:G.guide});
 function save(){if(!G.demo&&!S.over)store.set('gc-save2',saved())}
 function resume(o){const h={j:o.j,f:o.f},p=JSON.parse(o.j);MAP=genMap(p.seed);if(p.v!==2)throw 0;flows.clear();unpack(h);spread(.001);paintTerrain();enter();G.gi=o.gi||0;G.guide=o.g!==false;const b=home(0,MAP.A.x,MAP.A.y);if(b){cam.x=b.x*T;cam.y=b.y*T;edge()}limit();hud(true)}
@@ -1116,7 +1125,7 @@ function demo(){G.quiet=true;let sd=22+demoArt++*50;while(genMap(sd).A.x<50)sd++
 function demoCam(){const A=MAP.A,l=S.al&&S.t-S.al.t<9&&hyp(S.al.x-A.x,S.al.y-A.y)<14?S.al:A,w=vw>760;return[((A.x*2+l.x)/3+Math.sin(S.t*.07)*1.2-(w?vw/cam.z/T*.19:0))*T,((A.y*2+l.y)/3+Math.cos(S.t*.05)+(w?0:vh/cam.z/T*.24))*T]}
 function boot(data){initArt();icons();G.diff=DIFF[store.get('gc-diff')]?store.get('gc-diff'):'normal';diffs();setPause(false);size();setZoom(PH.matches?1.6:2.4);setSnd(store.get('gc-snd')!=='0');
  let ok=0;if(data&&data.j)try{resume(data);ok=1}catch(e){}if(!ok){demo();title()}
- new ResizeObserver(()=>{size();limit()}).observe(stage);{const ro=new ResizeObserver(pads);ro.observe($('dock'));ro.observe($('body2'));ro.observe($('top'))}PH.addEventListener('change',relayout);LS.addEventListener('change',()=>{relayout();pads();limit()});requestAnimationFrame(frame)}
+ new ResizeObserver(()=>{size();setZoom(cam.z)}).observe(stage);{const ro=new ResizeObserver(pads);ro.observe($('dock'));ro.observe($('body2'));ro.observe($('top'))}PH.addEventListener('change',relayout);LS.addEventListener('change',()=>{relayout();pads();limit()});requestAnimationFrame(frame)}
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>!G.demo&&S&&!S.over?JSON.parse(saved()):{});
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);

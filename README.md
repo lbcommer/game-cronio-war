@@ -23,6 +23,7 @@ Una colmena alienígena ha aterrizado y está devorando el planeta. Recoge croni
 | --- | --- | --- |
 | Mover el mapa | Arrastrar o WASD | Arrastrar |
 | Acercar | Rueda | Pellizcar |
+| Volver a la vista normal | Doble clic en el suelo | Doble toque en el suelo |
 | Mandar el ejército | Clic en el mapa | Tocar el mapa |
 | Iniciativa, replegar | Q, E | Botones |
 | Bomba EMP | F | Botón |

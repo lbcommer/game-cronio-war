@@ -137,8 +137,14 @@ const setSnd=v=>{mute(v);$('bm').innerHTML=v?PI.s:PI.n;$('bm').setAttribute('ari
 const PT=new Map();let drag=null,pin=null;
 cv.onpointerdown=e=>{audioOn();if(G.demo)return;cv.setPointerCapture(e.pointerId);PT.set(e.pointerId,[e.offsetX,e.offsetY]);const w=toWorld(e.offsetX,e.offsetY),gm=G.touch&&G.mode&&G.mode.k==='build';if(!gm)G.hov=w;if(pin)return;if(e.button===2)smart(...w);else{drag={x:e.offsetX,y:e.offsetY,cx:cam.x,cy:cam.y,mv:0,gh:gm&&G.hov&&hyp(G.hov[0]-w[0],G.hov[1]-w[1])<2.2?[...G.hov]:null}}};
 cv.onpointermove=e=>{if(!(G.touch&&G.mode&&G.mode.k==='build'))G.hov=toWorld(e.offsetX,e.offsetY);if(!PT.has(e.pointerId))return;PT.set(e.pointerId,[e.offsetX,e.offsetY]);if(pin)return;
- if(drag){const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;if(hyp(dx,dy)>7&&!drag.mv)drag.mv=1;if(drag.gh&&drag.mv){G.hov=[drag.gh[0]+dx/cam.z/T,drag.gh[1]+dy/cam.z/T];ghostUI();return}if(drag.mv===1){cam.tx=null;cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;limit()}}};
-cv.onpointerup=cv.onpointercancel=e=>{PT.delete(e.pointerId);if(pin)return;if(drag&&!drag.mv&&e.type==='pointerup')tap(...toWorld(e.offsetX,e.offsetY),e.pointerType);drag=null};
+ if(drag){const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;if(hyp(dx,dy)>7&&!drag.mv)drag.mv=1;if(drag.gh&&drag.mv){G.hov=[drag.gh[0]+dx/cam.z/T,drag.gh[1]+dy/cam.z/T];ghostUI();return}if(drag.mv===1){cam.tx=cam.tz=null;cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;limit()}}};
+cv.onpointerup=cv.onpointercancel=e=>{PT.delete(e.pointerId);if(pin)return;if(drag&&!drag.mv&&e.type==='pointerup'&&!twice(e))tap(...toWorld(e.offsetX,e.offsetY),e.pointerType);drag=null};
+/* Doble toque en terreno libre: vuelve a la vista normal y deshace la orden que dio el primer toque. Con la vista ya normal no hace nada especial */
+let LT=null;
+function twice(e){const n=e.timeStamp,X=e.offsetX,Y=e.offsetY,[x,y]=toWorld(X,Y),p=LT;LT=null;
+ if(G.mode||S.rel.some(r=>hyp(r.x-x,r.y-y)<1.4)||near(x,y,e=>e.k==='b'&&hyp(e.x-x,e.y-.5-y)<e.r+.7)||S.e.some(e=>e.s&&hyp(e.x-x,e.y-y)<e.r+1.2)||Math.abs(cam.z/Z0()-1)<.06)return false;
+ if(p&&p.S===S&&n-p.n<330&&hyp(p.X-X,p.Y-Y)<32){if(S.st.cmd>p.cmd){S.sq[0]=p.sq;S.st.cmd=p.cmd;for(const[u,v]of p.rv)u.rv=v;G.ping=null;G.gi=p.gi}cam.tx=null;if(CALM)setZoom(Z0(),X,Y);else cam.tz=[Z0(),X,Y];hud(true);return true}
+ LT={S,n,X,Y,sq:{...S.sq[0]},cmd:S.st.cmd,gi:G.gi,rv:team().map(u=>[u,u.rv])};return false}
 cv.onpointerleave=()=>{if(!PT.size&&!G.touch)G.hov=null};cv.oncontextmenu=e=>e.preventDefault();
 /* Pellizco: cuentan todos los dedos de la pantalla, también los que caen sobre un botón o el minimapa, y nunca amplía la página */
 {let c0=null,off=0;const o={passive:false,capture:true},at=t=>{const r=cv.getBoundingClientRect();return[t.clientX-r.left,t.clientY-r.top]},two=e=>{const a=at(e.touches[0]),b=at(e.touches[1]);return[Math.max(20,hyp(a[0]-b[0],a[1]-b[1])),(a[0]+b[0])/2,(a[1]+b[1])/2]},free=()=>!G.demo&&['menu','pm','end'].every(k=>$(k).hidden);
@@ -175,7 +181,7 @@ function fakes(dt){for(const f of G.fakes){f.t-=dt;f.x+=Math.cos(f.a)*1.4*dt;f.y
 /* Partida */
 function begin(d){store.set('gc-diff',d);newGame(d);paintTerrain();enter();cam.x=MAP.A.x*T;cam.y=MAP.A.y*T;edge();G.gi=0;G.guide=true;toast('Aterrizaje enemigo confirmado al otro lado del mapa','alien',MAP.B.x,MAP.B.y,9000);save()}
 const edge=()=>{const a=vw/2/cam.z;if(vw>799&&a*2<WW)cam.x=clamp(cam.x,a,WW-a)};
-function enter(){G.demo=false;G.sel=G.rl=0;G.mode=null;G.gain=[];parts=[];itS.set(itf);app.classList.remove('title','ended','aiming','hassel');G.fin=null;G.at=null;$('fb').hidden=true;$('menu').hidden=true;$('end').hidden=true;$('pm').hidden=true;$('mode').hidden=true;$('toasts').innerHTML='';size();setZoom(vw<800||vh<561?4/3:1.6);limit();setPause(false);armyUI();G.shut=PH.matches;relayout();pads();hud(true)}
+function enter(){G.demo=false;G.sel=G.rl=0;G.mode=null;G.gain=[];parts=[];itS.set(itf);app.classList.remove('title','ended','aiming','hassel');G.fin=null;G.at=null;$('fb').hidden=true;$('menu').hidden=true;$('end').hidden=true;$('pm').hidden=true;$('mode').hidden=true;$('toasts').innerHTML='';size();setZoom(Z0());limit();setPause(false);armyUI();G.shut=PH.matches;relayout();pads();hud(true)}
 const saved=()=>JSON.stringify({j:pack(),f:enc(infl),gi:G.gi,g:G.guide});
 function save(){if(!G.demo&&!S.over)store.set('gc-save2',saved())}
 function resume(o){const h={j:o.j,f:o.f},p=JSON.parse(o.j);MAP=genMap(p.seed);if(p.v!==2)throw 0;flows.clear();unpack(h);spread(.001);paintTerrain();enter();G.gi=o.gi||0;G.guide=o.g!==false;const b=home(0,MAP.A.x,MAP.A.y);if(b){cam.x=b.x*T;cam.y=b.y*T;edge()}limit();hud(true)}
@@ -215,7 +221,7 @@ function demo(){G.quiet=true;let sd=22+demoArt++*50;while(genMap(sd).A.x<50)sd++
 function demoCam(){const A=MAP.A,l=S.al&&S.t-S.al.t<9&&hyp(S.al.x-A.x,S.al.y-A.y)<14?S.al:A,w=vw>760;return[((A.x*2+l.x)/3+Math.sin(S.t*.07)*1.2-(w?vw/cam.z/T*.19:0))*T,((A.y*2+l.y)/3+Math.cos(S.t*.05)+(w?0:vh/cam.z/T*.24))*T]}
 function boot(data){initArt();icons();G.diff=DIFF[store.get('gc-diff')]?store.get('gc-diff'):'normal';diffs();setPause(false);size();setZoom(PH.matches?1.6:2.4);setSnd(store.get('gc-snd')!=='0');
  let ok=0;if(data&&data.j)try{resume(data);ok=1}catch(e){}if(!ok){demo();title()}
- new ResizeObserver(()=>{size();limit()}).observe(stage);{const ro=new ResizeObserver(pads);ro.observe($('dock'));ro.observe($('body2'));ro.observe($('top'))}PH.addEventListener('change',relayout);LS.addEventListener('change',()=>{relayout();pads();limit()});requestAnimationFrame(frame)}
+ new ResizeObserver(()=>{size();setZoom(cam.z)}).observe(stage);{const ro=new ResizeObserver(pads);ro.observe($('dock'));ro.observe($('body2'));ro.observe($('top'))}PH.addEventListener('change',relayout);LS.addEventListener('change',()=>{relayout();pads();limit()});requestAnimationFrame(frame)}
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>!G.demo&&S&&!S.over?JSON.parse(saved()):{});
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
